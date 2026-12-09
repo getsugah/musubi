@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.musubi.Manager1
+Exec=@LIBEXECDIR@/musubid
+User=root
+SystemdService=musubid.service

@@ -1,0 +1,14 @@
+id = "kaeru"
+name = "Kaeru"
+kanji = "帰る"
+title = "Sauvegarde"
+summary = "Copie automatique de vos fichiers sur un disque externe, et restauration en un clic"
+description = "Sauvegarde chaque jour votre dossier personnel sur une clé USB ou un disque externe. Chaque sauvegarde s'ouvre comme un dossier ordinaire pour y reprendre un fichier."
+icon = "drive-harddisk-symbolic"
+color = "#c0592b"
+category = "system"
+order = 10
+keywords = ["sauvegarde", "backup", "restaurer", "disque externe", "clé usb", "copie"]
+
+[backend]
+exec = "musubi-module-kaeru"

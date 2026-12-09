@@ -1,0 +1,30 @@
+id = "serveur"
+name = "Serveur"
+summary = "Une machine qui tourne en permanence : accès à distance, mises à jour automatiques, journaux limités."
+icon = "network-server-symbolic"
+color = "#2e9e57"
+order = 40
+
+[[set]]
+module = "tsunagu"
+item = "ssh"
+value = true
+why = "Administration à distance"
+
+[[set]]
+module = "mamori"
+item = "auto_updates"
+value = true
+why = "Correctifs de sécurité sans intervention"
+
+[[set]]
+module = "mamori"
+item = "journal_limit"
+value = true
+why = "Les journaux ne remplissent pas le disque"
+
+[[set]]
+module = "mamori"
+item = "fstrim"
+value = true
+why = "Entretien des SSD"

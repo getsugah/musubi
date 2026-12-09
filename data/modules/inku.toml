@@ -1,0 +1,14 @@
+id = "inku"
+name = "Inku"
+kanji = "インク"
+title = "Impression et numérisation"
+summary = "Imprimantes, pilotes et scanners, détectés et installés automatiquement"
+description = "Active l'impression, trouve les imprimantes USB et réseau, installe les pilotes adaptés à la marque et prend en charge les scanners."
+icon = "printer-symbolic"
+color = "#7b5cd6"
+category = "devices"
+order = 10
+keywords = ["imprimante", "scanner", "cups", "pilote"]
+
+[backend]
+exec = "musubi-module-inku"

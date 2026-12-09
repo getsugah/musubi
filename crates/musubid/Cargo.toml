@@ -1,0 +1,19 @@
+[package]
+name = "musubid"
+description = "Moteur système de Musubi : service D-Bus org.musubi.Manager1"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+musubi-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+zbus.workspace = true
+async-channel.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

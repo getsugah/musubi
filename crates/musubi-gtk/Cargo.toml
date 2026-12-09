@@ -1,0 +1,19 @@
+[package]
+name = "musubi-gtk"
+description = "Musubi : interface GTK4/libadwaita du centre de contrôle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "musubi"
+path = "src/main.rs"
+
+[dependencies]
+musubi-client.workspace = true
+musubi-core.workspace = true
+serde_json.workspace = true
+gtk.workspace = true
+adw.workspace = true

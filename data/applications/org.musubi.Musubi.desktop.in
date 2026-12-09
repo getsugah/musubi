@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Musubi
+GenericName=Centre de contrôle
+Comment=Réglages du système : réseau, partage, impression, son, jeux, entretien
+Exec=@BINDIR@/musubi %U
+Icon=org.musubi.Musubi
+Terminal=false
+Categories=Settings;System;GTK;
+Keywords=réglages;paramètres;système;réseau;partage;samba;ssh;imprimante;son;jeux;steam;mises à jour;
+StartupNotify=true
+DBusActivatable=false

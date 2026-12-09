@@ -1,0 +1,68 @@
+# Extension Nautilus (nautilus-python) : « Partager sur le réseau (Musubi) »
+import json
+import os
+import subprocess
+from gi.repository import Nautilus, GObject
+
+
+def hashi_menu():
+    """Ordinateurs de confiance, tenus à jour par le moteur Hashi (None : Hashi jamais activé)."""
+    base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    try:
+        with open(os.path.join(base, "hashi", "menu.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+class MusubiShare(GObject.GObject, Nautilus.MenuProvider):
+    def _share(self, _menu, folder):
+        path = folder.get_location().get_path()
+        if path:
+            subprocess.Popen(["@BINDIR@/musubictl", "share", path])
+
+    def _send(self, _menu, files):
+        paths = [f.get_location().get_path() for f in files]
+        paths = [p for p in paths if p]
+        if paths:
+            subprocess.Popen(["@BINDIR@/musubi", "--envoyer", *paths])
+
+    def _send_to(self, _menu, files, hashi, machine):
+        paths = [f.get_location().get_path() for f in files]
+        paths = [p for p in paths if p]
+        if paths:
+            subprocess.Popen([hashi, "envoyer", machine, *paths])
+
+    def get_file_items(self, *args):
+        files = args[-1]
+        if not files or any(f.get_uri_scheme() != "file" for f in files):
+            return []
+        items = []
+        menu = hashi_menu()
+        machines = (menu or {}).get("machines") or []
+        if menu is not None and machines:
+            top = Nautilus.MenuItem(name="Musubi::SendTo", label="Envoyer à", tip="Envoyer avec Hashi à un ordinateur de confiance")
+            sub = Nautilus.Menu()
+            top.set_submenu(sub)
+            for m in machines:
+                item = Nautilus.MenuItem(name="Musubi::SendTo::" + m["id"][:16], label=m["name"], tip="Envoyer avec Hashi")
+                item.connect("activate", self._send_to, files, menu.get("hashi", "hashi"), m["id"])
+                sub.append_item(item)
+            items.append(top)
+        elif menu is not None:
+            send = Nautilus.MenuItem(
+                name="Musubi::Send",
+                label="Envoyer avec Hashi…",
+                tip="Associez d'abord un ordinateur de confiance",
+            )
+            send.connect("activate", self._send, files)
+            items.append(send)
+        if len(files) == 1 and files[0].is_directory():
+            item = Nautilus.MenuItem(
+                name="Musubi::Share",
+                label="Partager sur le réseau (Musubi)",
+                tip="Rendre ce dossier accessible aux autres ordinateurs du réseau local",
+            )
+            item.connect("activate", self._share, files[0])
+            items.append(item)
+        return items

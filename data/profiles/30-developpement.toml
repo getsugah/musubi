@@ -1,0 +1,30 @@
+id = "developpement"
+name = "Développement"
+summary = "Accès à distance et journaux maîtrisés pour travailler sur cette machine depuis une autre."
+icon = "utilities-terminal-symbolic"
+color = "#7b5cd6"
+order = 30
+
+[[set]]
+module = "tsunagu"
+item = "ssh"
+value = true
+why = "Se connecter depuis un autre ordinateur"
+
+[[set]]
+module = "tsunagu"
+item = "avahi"
+value = true
+why = "Joindre la machine par son nom (nom.local)"
+
+[[set]]
+module = "mamori"
+item = "journal_limit"
+value = true
+why = "Les journaux ne remplissent pas le disque"
+
+[[set]]
+module = "mamori"
+item = "fstrim"
+value = true
+why = "Entretien des SSD"

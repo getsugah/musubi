@@ -1,0 +1,17 @@
+[package]
+name = "musubi-sdk"
+description = "Boîte à outils pour écrire un module Musubi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+musubi-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

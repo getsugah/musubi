@@ -1,0 +1,14 @@
+id = "mamori"
+name = "Mamori"
+kanji = "守り"
+title = "Santé et entretien"
+summary = "Diagnostic, mises à jour, entretien automatique et espace disque"
+description = "Surveille la santé du système, installe les mises à jour, programme l'entretien et libère de l'espace."
+icon = "security-high-symbolic"
+color = "#2e9e57"
+category = "maintenance"
+order = 10
+keywords = ["santé", "mises à jour", "diagnostic", "nettoyage", "espace"]
+
+[backend]
+exec = "musubi-module-mamori"

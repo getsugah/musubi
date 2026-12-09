@@ -1,0 +1,36 @@
+id = "quotidien"
+name = "Quotidien"
+summary = "Un ordinateur de famille prêt à l'emploi : impression, réseau local, mises à jour de sécurité."
+icon = "user-home-symbolic"
+color = "#2f7fd8"
+order = 10
+
+[[set]]
+module = "inku"
+item = "cups"
+value = true
+why = "Pouvoir imprimer"
+
+[[set]]
+module = "inku"
+item = "browsed"
+value = true
+why = "Les imprimantes du réseau apparaissent seules"
+
+[[set]]
+module = "tsunagu"
+item = "avahi"
+value = true
+why = "Trouver les appareils du réseau local"
+
+[[set]]
+module = "mamori"
+item = "auto_updates"
+value = true
+why = "Correctifs de sécurité installés automatiquement"
+
+[[set]]
+module = "mamori"
+item = "fstrim"
+value = true
+why = "Entretien des SSD"

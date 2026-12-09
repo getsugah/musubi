@@ -1,0 +1,12 @@
+[Unit]
+Description=Musubi : moteur du centre de contrôle
+Documentation=man:musubictl(1)
+
+[Service]
+Type=dbus
+BusName=org.musubi.Manager1
+ExecStart=@LIBEXECDIR@/musubid
+# Démarré à la demande par D-Bus, arrêté après 5 minutes d'inactivité.
+Restart=no
+StateDirectory=musubi
+ConfigurationDirectory=musubi

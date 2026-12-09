@@ -1,0 +1,12 @@
+[package]
+name = "musubi-module-tsunagu"
+description = "Tsunagu (繋ぐ) : réseau, accès à distance et partage de fichiers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+musubi-sdk.workspace = true
+serde_json.workspace = true

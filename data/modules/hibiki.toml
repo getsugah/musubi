@@ -1,0 +1,14 @@
+id = "hibiki"
+name = "Hibiki"
+kanji = "響"
+title = "Son"
+summary = "Sortie, micro, volume et pile audio PipeWire"
+description = "Choisit la sortie et le micro, règle le volume, répare la pile audio et ajuste la qualité de lecture."
+icon = "audio-speakers-symbolic"
+color = "#d18a0c"
+category = "devices"
+order = 20
+keywords = ["son", "audio", "pipewire", "micro", "casque"]
+
+[backend]
+exec = "musubi-module-hibiki"

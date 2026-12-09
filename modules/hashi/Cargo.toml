@@ -1,0 +1,13 @@
+[package]
+name = "musubi-module-hashi"
+description = "Hashi (橋) dans Musubi : ordinateurs de confiance, envoi de fichiers, partages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+musubi-sdk.workspace = true
+serde_json.workspace = true
+hashi-core.workspace = true

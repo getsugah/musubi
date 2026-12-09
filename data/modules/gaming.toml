@@ -1,0 +1,14 @@
+id = "gaming"
+name = "Gaming"
+kanji = "遊"
+title = "Jeux"
+summary = "Steam, GE-Proton, Vulkan et réglages pour jouer"
+description = "Installe Steam et GE-Proton, vérifie Vulkan et les pilotes graphiques, applique les réglages du noyau utiles aux jeux."
+icon = "input-gaming-symbolic"
+color = "#d8344a"
+category = "gaming"
+order = 10
+keywords = ["jeux", "steam", "proton", "vulkan", "gamemode"]
+
+[backend]
+exec = "musubi-module-gaming"

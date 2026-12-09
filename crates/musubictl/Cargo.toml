@@ -1,0 +1,14 @@
+[package]
+name = "musubictl"
+description = "Musubi en ligne de commande"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+musubi-client.workspace = true
+musubi-core.workspace = true
+serde_json.workspace = true
+zbus.workspace = true

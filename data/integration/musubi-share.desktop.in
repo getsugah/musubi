@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=musubiShare
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-Priority=TopLevel
+
+[Desktop Action musubiShare]
+Name=Partager sur le réseau (Musubi)
+Icon=folder-remote
+Exec=@BINDIR@/musubictl share %f

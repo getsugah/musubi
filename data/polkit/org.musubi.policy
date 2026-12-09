@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Musubi</vendor>
+  <icon_name>org.musubi.Musubi</icon_name>
+
+  <action id="org.musubi.configure">
+    <description>Modify system settings</description>
+    <description xml:lang="fr">Modifier les réglages du système</description>
+    <message>Authentication is required to change system settings</message>
+    <message xml:lang="fr">Musubi a besoin de votre mot de passe pour modifier les réglages du système</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.musubi.manage-modules">
+    <description>Manage Musubi modules</description>
+    <description xml:lang="fr">Gérer les modules de Musubi</description>
+    <message>Authentication is required to install or remove Musubi modules</message>
+    <message xml:lang="fr">Musubi a besoin de votre mot de passe pour installer ou retirer un module</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

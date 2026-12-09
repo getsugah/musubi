@@ -1,0 +1,14 @@
+id = "tsunagu"
+name = "Tsunagu"
+kanji = "繋ぐ"
+title = "Réseau et partage"
+summary = "Accès à distance, partage de dossiers, visibilité sur le réseau local"
+description = "Relie cet ordinateur aux autres : SSH, partage Windows (Samba), NFS, découverte des appareils du réseau local."
+icon = "network-workgroup-symbolic"
+color = "#2f7fd8"
+category = "network"
+order = 10
+keywords = ["réseau", "ssh", "samba", "nfs", "partage", "avahi"]
+
+[backend]
+exec = "musubi-module-tsunagu"

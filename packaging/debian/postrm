@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = "purge" ]; then
+    # Historique, sauvegardes de fichiers et configuration de Musubi
+    rm -rf /var/lib/musubi /etc/musubi
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi
+exit 0

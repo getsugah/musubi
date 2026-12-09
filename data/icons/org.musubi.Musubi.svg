@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2474f"/>
+      <stop offset="1" stop-color="#7a2b8f"/>
+    </linearGradient>
+    <linearGradient id="cord" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe9c7"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <!-- nœud musubi : deux boucles et deux pans -->
+  <g fill="none" stroke="url(#cord)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 62 C 44 36, 18 44, 26 62 C 32 76, 52 70, 64 62"/>
+    <path d="M64 62 C 84 36, 110 44, 102 62 C 96 76, 76 70, 64 62"/>
+    <path d="M60 68 C 54 82, 46 94, 38 104"/>
+    <path d="M68 68 C 74 82, 82 94, 90 104"/>
+  </g>
+  <circle cx="64" cy="64" r="9" fill="#ffffff"/>
+</svg>

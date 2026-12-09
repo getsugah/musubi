@@ -1,0 +1,14 @@
+id = "services"
+name = "Kadō"
+kanji = "稼働"
+title = "Services"
+summary = "Programmes qui tournent en arrière-plan : état, mémoire, démarrage"
+description = "Voit ce qui tourne en arrière-plan, combien de mémoire chaque service utilise, et lequel démarre avec l'ordinateur. Démarrer, arrêter ou désactiver un service en un clic ; les services vitaux sont protégés."
+icon = "system-run-symbolic"
+color = "#5a6b85"
+category = "system"
+order = 20
+keywords = ["services", "systemd", "démarrage", "mémoire", "ram", "arrière-plan"]
+
+[backend]
+exec = "musubi-module-services"

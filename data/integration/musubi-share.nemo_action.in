@@ -1,0 +1,7 @@
+[Nemo Action]
+Name=Partager sur le réseau (Musubi)
+Comment=Rendre ce dossier accessible aux autres ordinateurs du réseau local
+Exec=@BINDIR@/musubictl share %F
+Icon-Name=folder-remote
+Selection=s
+Extensions=dir;

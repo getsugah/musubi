@@ -1,0 +1,24 @@
+id = "gaming"
+name = "Jeux"
+summary = "Réglages qui évitent plantages et saccades dans les jeux récents."
+icon = "input-gaming-symbolic"
+color = "#d8344a"
+order = 20
+
+[[set]]
+module = "gaming"
+item = "max_map_count"
+value = true
+why = "Évite des plantages de jeux récents"
+
+[[set]]
+module = "mamori"
+item = "fstrim"
+value = true
+why = "Temps de chargement stables sur SSD"
+
+[[set]]
+module = "tsunagu"
+item = "avahi"
+value = true
+why = "Steam Remote Play et appareils du réseau"

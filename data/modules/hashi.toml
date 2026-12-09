@@ -1,0 +1,14 @@
+id = "hashi"
+name = "Hashi"
+kanji = "橋"
+title = "Transfert entre ordinateurs"
+summary = "Envoyer des fichiers et partager des dossiers entre vos ordinateurs, chiffré, sans compte"
+description = "Associez une fois vos ordinateurs du réseau local, puis envoyez-leur des fichiers d'un clic droit ou partagez des dossiers. Tout reste sur votre réseau : ni compte, ni cloud."
+icon = "send-to-symbolic"
+color = "#12a39a"
+category = "network"
+order = 20
+keywords = ["transfert", "fichiers", "pair à pair", "envoyer", "hashi", "associer"]
+
+[backend]
+exec = "musubi-module-hashi"

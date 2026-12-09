@@ -1,0 +1,15 @@
+id = "gameshift"
+name = "GameShift"
+title = "Matériel et performances"
+summary = "Surveillance du matériel, profils CPU/GPU, ventilation et mesures de performances"
+description = "GameShift surveille le processeur, la carte graphique et la ventilation, applique des profils de performance et mesure les résultats."
+icon = "power-profile-performance-symbolic"
+color = "#e8590c"
+category = "gaming"
+order = 20
+keywords = ["performances", "cpu", "gpu", "ventilateurs", "monitoring"]
+
+[app]
+exec = ["gameshift", "gameshift-gui"]
+appimage = ["GameShift*.AppImage"]
+install_hint = "Téléchargez l'AppImage de GameShift, placez-la dans ~/Applications et rendez-la exécutable."
