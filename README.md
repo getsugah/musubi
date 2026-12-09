@@ -6,13 +6,7 @@ Musubi rend accessibles les fonctions de Linux (partage réseau, accès à dista
 
 > État : 0.4.1. Paquets `.deb` (Debian 13, Ubuntu 24.04+) et `.rpm` (Fedora 44). Testé sur Debian 13 (paquet installé avec apt) et Fedora 44 (bureau GNOME).
 
-| Accueil | Hashi : envoyer d'un clic droit |
-| --- | --- |
-| ![Accueil](docs/captures/accueil.png) | ![Envoyer avec Hashi](docs/captures/envoyer.png) |
-| **Services** | **Historique et annulation** |
-| ![Services](docs/captures/services.png) | ![Historique](docs/captures/historique.png) |
-| **Jeux** | **Module seul (`musubi --module hibiki`)** |
-| ![Jeux](docs/captures/jeux.png) | ![Module autonome](docs/captures/module-autonome.png) |
+_Captures d'écran à venir._
 
 ## Ce que Musubi fait vraiment
 
