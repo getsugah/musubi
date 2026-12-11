@@ -7,6 +7,7 @@
 //!   non libres de Debian ou RPM Fusion, toujours après accord) ;
 //! - l'origine des pilotes et l'état de Secure Boot.
 
+mod compute;
 mod detect;
 mod sources;
 
@@ -217,7 +218,31 @@ fn install_third_party(cx: &mut Ctx, v: &Value) -> Result<String> {
     Ok(format!("{} installé. Redémarrez l'ordinateur pour l'utiliser.", p.title))
 }
 
+/// Distribution de cette machine, connue dès la description du module (réglages propres
+/// à Debian ou à Fedora).
+fn local_family() -> Family {
+    let os = musubi_sdk::core::system::OsRelease::parse(&files::read("/etc/os-release").unwrap_or_default());
+    let all: Vec<&str> = std::iter::once(os.id.as_str()).chain(os.id_like.iter().map(String::as_str)).collect();
+    if all.iter().any(|i| *i == "fedora" || *i == "rhel") {
+        Family::Fedora
+    } else if all.iter().any(|i| *i == "debian" || *i == "ubuntu") {
+        Family::Debian
+    } else {
+        Family::Other
+    }
+}
+
+fn opencl_stack(cx: &Ctx) -> Option<compute::Stack> {
+    compute::choose(&compute::graphics(&components()), &compute::amd_targets(), cx.family())
+}
+
 fn main() {
+    // Test OpenCL lancé dans un processus à part par compute::verify
+    if std::env::args().nth(1).as_deref() == Some("opencl-test") {
+        compute::opencl_test();
+        return;
+    }
+    let family = local_family();
     let mut m = Module::new("kudo");
 
     let mut s = m.section("components", "Mes composants", "Le pilote que chaque composant utilise en ce moment.");
@@ -270,22 +295,116 @@ fn main() {
         .confirm("Ce pilote vient de RPM Fusion (dépôt tiers de Fedora) ou de la section non libre de Debian : cette source sera ajoutée à vos sources de logiciels. Le pilote est compilé pour votre noyau, puis un redémarrage est nécessaire.")
         .apply(install_third_party);
 
-    let mut s = m.section("sources", "D'où viennent les pilotes", "Vous savez toujours ce qui est installé et d'où.");
-    s.list("origins", "Sources des pilotes", "").keywords(&["dépôt", "non-free", "rpm fusion", "secure boot"]).probe(|cx| {
+    compute_section(&mut m);
+    sources_section(&mut m, family);
+    m.run();
+}
+
+/* ───────────── Calcul sur la carte graphique ───────────── */
+
+fn compute_section(m: &mut Module) {
+    let mut s = m.section(
+        "compute",
+        "Calcul sur la carte graphique",
+        "Certains logiciels confient leurs calculs à la carte graphique pour aller bien plus vite : retouche photo (Darktable, GIMP), montage vidéo (DaVinci Resolve), tableurs, rendu 3D, calcul scientifique. Il leur faut un pilote de calcul, qu'aucune distribution n'installe d'office.",
+    );
+
+    s.toggle("opencl", "Calcul sur la carte graphique (OpenCL)", "Installe le pilote de calcul adapté à votre carte, puis vérifie par un vrai calcul")
+        .keywords(&["opencl", "gpu", "calcul", "darktable", "davinci", "resolve", "rocm", "rusticl"])
+        .confirm("Musubi installe le pilote OpenCL adapté à votre carte depuis les dépôts officiels, puis fait faire un petit calcul à la carte pour vérifier.")
+        .probe(|cx| {
+            let Some(stack) = opencl_stack(cx) else { return ItemState::unavailable("Aucune carte graphique compatible détectée.") };
+            if stack == compute::Stack::Nvidia {
+                let on = components().iter().any(|c| c.kind == Kind::Graphics && c.driver.as_deref() == Some("nvidia"));
+                return ItemState::unavailable(if on { "Fourni par le pilote NVIDIA installé." } else { "Avec une carte NVIDIA, OpenCL vient avec le pilote du constructeur (voir Propositions)." });
+            }
+            let pk = compute::packages(stack, cx.family());
+            let on = pkg::is_installed(cx.package_manager(), pk[0]);
+            let st = ItemState::value(on);
+            if !on {
+                return st.with_detail(format!("Désactivé · Musubi installerait le {} ({})", stack.label(), pk[0]));
+            }
+            match compute::last_result() {
+                Some((true, t)) => st.with_detail(format!("{} · vérifié : {t}", capitalize(stack.label()))).with_health(Health::Good),
+                Some((false, t)) => st.with_detail(format!("{} installé, mais {t}", capitalize(stack.label()))).with_health(Health::Warning),
+                None => st.with_detail(format!("{} installé · pas encore vérifié", capitalize(stack.label()))),
+            }
+        })
+        .apply(|cx, v| {
+            let Some(stack) = opencl_stack(cx) else { bail!("Aucune carte graphique compatible détectée.") };
+            if v.as_bool() == Some(true) { compute::install(cx, stack) } else { compute::remove(cx, stack) }
+        });
+
+    s.action("opencl_check", "Vérifier le calcul sur la carte", "Fait additionner 4 millions de nombres à la carte et contrôle le résultat", "Vérifier")
+        .keywords(&["opencl", "test", "gpu"])
+        .no_verify()
+        .apply(|cx, _| {
+            cx.progress("Calcul en cours sur la carte…");
+            let (ok, text) = compute::verify();
+            if ok { Ok(format!("OpenCL fonctionne : {text}.")) } else { bail!("OpenCL ne fonctionne pas : {text}.") }
+        });
+
+    s.list("rocm", "Prise en charge par ROCm (cartes AMD)", "Pas de carte AMD vue par ROCm")
+        .advanced()
+        .keywords(&["rocm", "hip", "llama", "pytorch", "ia", "hsa_override_gfx_version"])
+        .probe(|_| {
+            let rows = compute::amd_targets()
+                .into_iter()
+                .map(|v| {
+                    let gfx = compute::gfx_name(v);
+                    match compute::rocm_support(v) {
+                        compute::Rocm::Official => Row::new(format!("Carte {gfx}")).subtitle("Prise en charge officiellement par AMD : ROCm, PyTorch et llama.cpp en HIP fonctionnent tels quels").value("Officielle").health(Health::Good),
+                        compute::Rocm::Workaround(o) => Row::new(format!("Carte {gfx}"))
+                            .subtitle(format!("Hors liste officielle d'AMD. Les programmes ROCm (llama.cpp en HIP, PyTorch) marchent en général lancés avec HSA_OVERRIDE_GFX_VERSION={o}. OpenCL n'en a pas besoin."))
+                            .value("Avec une astuce")
+                            .health(Health::Neutral),
+                        compute::Rocm::Unsupported => Row::new(format!("Carte {gfx}")).subtitle("Non prise en charge par ROCm : utilisez OpenCL ou Vulkan").value("Non").health(Health::Neutral),
+                    }
+                })
+                .collect();
+            ItemState::default().with_rows(rows)
+        });
+
+    s.action("hip", "Bibliothèques ROCm (HIP)", "Pour Blender (rendu sur la carte AMD) et les programmes compilés avec HIP, depuis les dépôts officiels", "Installer")
+        .advanced()
+        .keywords(&["hip", "rocm", "blender", "rocminfo"])
+        .probe(|_| {
+            if compute::amd_targets().is_empty() {
+                return ItemState::unavailable("Pas de carte AMD vue par ROCm.");
+            }
+            if cmd::exists("rocminfo") {
+                ItemState::value(true).locked("Installées").with_detail("rocminfo, rocm-smi et l'exécution HIP sont présents").with_health(Health::Good)
+            } else {
+                ItemState::default().with_detail("Quelques centaines de Mo")
+            }
+        })
+        .apply(|cx, _| {
+            pkg::install(cx, &Packages::new(&["rocm-hip", "rocminfo", "rocm-smi"]).debian(&["libamdhip64-5", "rocminfo", "rocm-smi"]))?;
+            Ok("Bibliothèques ROCm installées.".into())
+        });
+
+    s.list("ai", "Pour l'intelligence artificielle", "")
+        .advanced()
+        .keywords(&["llama.cpp", "ollama", "pytorch", "ia", "vulkan", "stable diffusion"])
+        .probe(|_| {
+            ItemState::default().with_rows(vec![
+                Row::new("llama.cpp, Ollama").subtitle("Le moteur Vulkan passe par le pilote graphique déjà installé : aucune astuce, sur toutes les cartes récentes").value("Vulkan conseillé"),
+                Row::new("PyTorch, Stable Diffusion").subtitle("Les images officielles d'AMD (rocm/pytorch) dans un conteneur podman : à jour, sans rien installer sur le système").value("Conteneur conseillé"),
+            ])
+        });
+}
+
+fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+}
+
+/* ───────────── D'où viennent les logiciels ───────────── */
+
+fn sources_section(m: &mut Module, family: Family) {
+    let mut s = m.section("sources", "D'où viennent les logiciels", "Vous savez toujours ce qui est installé et d'où. Les dépôts officiels de votre distribution passent toujours en premier.");
+    s.list("origins", "Sources des logiciels", "").keywords(&["dépôt", "secure boot", "sources"]).probe(|cx| {
         let mut rows = vec![Row::new(format!("Dépôts officiels de {}", cx.sys.os.name)).subtitle("Utilisés en priorité").value("Actifs").health(Health::Good)];
-        match cx.family() {
-            Family::Debian => {
-                let c = sources::debian_components(&files::read(sources::DEB822).unwrap_or_default(), &files::read(sources::LEGACY).unwrap_or_default());
-                let has = |x: &str| c.iter().any(|v| v == x);
-                rows.push(Row::new("Micrologiciels non libres de Debian").subtitle("Section non-free-firmware : Wi-Fi, Bluetooth, cartes graphiques").value(if has("non-free-firmware") { "Activée" } else { "Désactivée" }).health(if has("non-free-firmware") { Health::Good } else { Health::Warning }));
-                rows.push(Row::new("Logiciels non libres de Debian").subtitle("Sections contrib et non-free : ajoutées seulement avec votre accord, si un pilote en a besoin").value(if has("non-free") { "Activées" } else { "Non ajoutées" }).health(Health::Neutral));
-            }
-            Family::Fedora => {
-                let on = sources::rpmfusion_present();
-                rows.push(Row::new("RPM Fusion (dépôt tiers)").subtitle("Ajouté seulement avec votre accord, si un pilote en a besoin").value(if on { "Ajouté" } else { "Non ajouté" }).health(Health::Neutral));
-            }
-            _ => {}
-        }
         rows.push(if secure_boot() {
             Row::new("Secure Boot activé").subtitle("Un pilote compilé sur cet ordinateur doit être signé pour se charger").health(Health::Warning)
         } else {
@@ -293,5 +412,91 @@ fn main() {
         });
         ItemState::default().with_rows(rows)
     });
-    m.run();
+
+    let off = "Les logiciels déjà installés depuis cette source restent en place, mais ne recevront plus de mises à jour.";
+    match family {
+        Family::Debian => {
+            s.toggle("repo_firmware", "Micrologiciels non libres de Debian", "Section non-free-firmware : Wi-Fi, Bluetooth, cartes graphiques. Fournie par Debian, activée d'office depuis Debian 12")
+                .keywords(&["non-free-firmware", "micrologiciel", "dépôt"])
+                .confirm_off(off)
+                .probe(|_| ItemState::value(sources::debian_has("non-free-firmware")))
+                .apply(|cx, v| {
+                    if v.as_bool() == Some(true) {
+                        sources::enable_debian(cx, &["non-free-firmware"])?;
+                        Ok("Micrologiciels non libres activés.".into())
+                    } else {
+                        sources::disable_debian(cx, &["non-free-firmware"])?;
+                        Ok("Micrologiciels non libres désactivés.".into())
+                    }
+                });
+            s.toggle("repo_nonfree", "Logiciels non libres de Debian", "Sections contrib et non-free : pilote NVIDIA, pilote Wi-Fi Broadcom, polices Microsoft… Fournies par Debian, mais avec des licences non libres")
+                .keywords(&["non-free", "contrib", "nvidia", "dépôt"])
+                .confirm("Ces sections sont fournies et signées par Debian, mais contiennent des logiciels non libres. Les mises à jour de sécurité y sont moins suivies que dans le reste de Debian.")
+                .confirm_off(off)
+                .probe(|_| ItemState::value(sources::debian_has("non-free") && sources::debian_has("contrib")))
+                .apply(|cx, v| {
+                    if v.as_bool() == Some(true) {
+                        sources::enable_debian(cx, &["contrib", "non-free"])?;
+                        Ok("Logiciels non libres de Debian activés.".into())
+                    } else {
+                        sources::disable_debian(cx, &["contrib", "non-free"])?;
+                        Ok("Logiciels non libres de Debian désactivés.".into())
+                    }
+                });
+        }
+        Family::Fedora => {
+            s.toggle("repo_rpmfusion_free", "RPM Fusion libre", "Dépôt tiers reconnu : codecs vidéo complets, lecteurs multimédias, émulateurs. Libre, mais exclu de Fedora pour des questions de brevets")
+                .keywords(&["rpm fusion", "rpmfusion", "codecs", "dépôt"])
+                .confirm("RPM Fusion est un dépôt tiers reconnu par la communauté Fedora, mais il n'est pas géré par Fedora. Sa clé de signature est installée avec lui.")
+                .confirm_off(off)
+                .probe(|_| ItemState::value(sources::rpmfusion_enabled("free")))
+                .apply(|cx, v| {
+                    if v.as_bool() == Some(true) {
+                        let ver = cx.sys.os.version_id.clone().unwrap_or_default();
+                        sources::enable_rpmfusion_kind(cx, "free", &ver)?;
+                        Ok("RPM Fusion libre activé.".into())
+                    } else {
+                        sources::disable_rpmfusion_kind(cx, "free")?;
+                        Ok("RPM Fusion libre désactivé (le non libre aussi, qui en dépend).".into())
+                    }
+                });
+            s.toggle("repo_rpmfusion_nonfree", "RPM Fusion non libre", "Dépôt tiers reconnu : pilote NVIDIA, pilote Wi-Fi Broadcom, Steam, Discord… Logiciels non libres")
+                .keywords(&["rpm fusion", "rpmfusion", "nonfree", "nvidia", "dépôt"])
+                .confirm("RPM Fusion est un dépôt tiers reconnu par la communauté Fedora, mais il n'est pas géré par Fedora, et cette partie contient des logiciels non libres. RPM Fusion libre sera activé aussi.")
+                .confirm_off(off)
+                .probe(|_| ItemState::value(sources::rpmfusion_enabled("nonfree")))
+                .apply(|cx, v| {
+                    if v.as_bool() == Some(true) {
+                        let ver = cx.sys.os.version_id.clone().unwrap_or_default();
+                        sources::enable_rpmfusion_kind(cx, "nonfree", &ver)?;
+                        Ok("RPM Fusion non libre activé.".into())
+                    } else {
+                        sources::disable_rpmfusion_kind(cx, "nonfree")?;
+                        Ok("RPM Fusion non libre désactivé.".into())
+                    }
+                });
+        }
+        _ => {}
+    }
+
+    s.list("other_repos", "Autres sources ajoutées", "Aucune autre source : seulement les dépôts officiels")
+        .keywords(&["dépôt", "copr", "ppa", "sources"])
+        .probe(|cx| {
+            let list = match cx.family() {
+                Family::Fedora => sources::other_fedora_repos(&sources::read_dir_texts("/etc/yum.repos.d", &[".repo"])),
+                Family::Debian => {
+                    let mut t = sources::read_dir_texts("/etc/apt/sources.list.d", &[".list", ".sources"]);
+                    if let Some(l) = files::read(sources::LEGACY) {
+                        t.push(("sources.list".into(), l));
+                    }
+                    sources::other_debian_repos(&t)
+                }
+                _ => Vec::new(),
+            };
+            let rows = list
+                .into_iter()
+                .map(|(name, file)| Row::new(name).subtitle(format!("Ajoutée à la main ou par un logiciel · {file}")).health(Health::Neutral))
+                .collect();
+            ItemState::default().with_rows(rows)
+        });
 }
