@@ -42,6 +42,7 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 /usr/libexec/musubi
 /usr/share/musubi
 /usr/lib/systemd/system/musubid.service
+/usr/lib/systemd/user/musubi-precharge.service
 /usr/share/dbus-1/system.d/org.musubi.Manager1.conf
 /usr/share/dbus-1/system-services/org.musubi.Manager1.service
 /usr/share/polkit-1/actions/org.musubi.policy

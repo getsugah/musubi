@@ -182,6 +182,9 @@ install_files() {
       put 755 "$rel/$exec" "$LIBEXECDIR/modules/$exec"
     fi
   done
+  for i in "$SRC"/data/illustrations/banners/*.jpg; do
+    put 644 "$i" "$DATADIR/illustrations/banners/$(basename "$i")"
+  done
   for p in "$SRC"/data/profiles/*.toml; do
     put 644 "$p" "$DATADIR/profiles/$(basename "$p")"
   done

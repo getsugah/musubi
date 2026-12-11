@@ -258,3 +258,455 @@
 .mod-hashi-send.tile {
   background-image: linear-gradient(135deg, #12a39a, #0b655f);
 }
+
+/* ══════════ Disposition B : colonne latérale et vue d'ensemble ══════════ */
+
+/* ── Colonne ── */
+.side {
+  padding: 10px 8px;
+}
+.side-brand {
+  padding: 4px 8px 12px 8px;
+}
+.side-list {
+  padding: 2px 0;
+}
+.side-item {
+  padding: 6px 9px;
+  border-radius: 10px;
+  min-height: 0;
+}
+.side-item.selected {
+  background-color: alpha(@accent_bg_color, 0.22);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.45);
+}
+.side-item .tile {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 9px;
+}
+.side-title {
+  font-weight: 600;
+}
+.side-sub {
+  font-size: 0.8em;
+  opacity: 0.62;
+}
+.side-icon {
+  margin: 0 4px;
+  opacity: 0.85;
+}
+.side-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 99px;
+}
+.side-dot.warning {
+  background-color: @warning_color;
+}
+.side-dot.error {
+  background-color: @error_color;
+}
+.side-bottom {
+  border-top: 1px solid alpha(currentColor, 0.1);
+  padding-top: 8px;
+}
+
+/* ── En-tête et conseils ── */
+.ov-hello {
+  font-size: 1.75em;
+  font-weight: 800;
+}
+.ov-tipbar {
+  padding: 6px 8px 6px 12px;
+  border-radius: 14px;
+  background-color: alpha(#d6a83a, 0.13);
+  box-shadow: inset 0 0 0 1px alpha(#d6a83a, 0.4);
+}
+.ov-tip-icon {
+  color: #c9952e;
+}
+.ov-section {
+  font-weight: 700;
+  font-size: 0.9em;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+/* ── Bande d'état ── */
+.ov-chips flowboxchild {
+  padding: 0;
+}
+.ov-chip {
+  border-radius: 99px;
+  padding: 4px 12px;
+  background-color: @card_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.1);
+}
+.ov-chip.warning {
+  box-shadow: inset 0 0 0 1px alpha(@warning_color, 0.6);
+}
+.ov-chip.error {
+  box-shadow: inset 0 0 0 1px alpha(@error_color, 0.7);
+}
+.ov-chip-label {
+  font-weight: 700;
+}
+.ov-chip-value {
+  opacity: 0.75;
+}
+
+/* ── Raccourcis ── */
+.ov-quick {
+  padding: 7px 10px;
+  border-radius: 12px;
+  background-color: @card_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+.ov-quick.on {
+  background-color: alpha(@accent_bg_color, 0.13);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.4);
+}
+
+/* ── Cartes ── */
+.ov-card {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: @card_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08), 0 1px 3px alpha(black, 0.08);
+}
+/* Pastilles rondes teintées (couleur du module : règles générées .mod-<id>.badge) */
+.badge {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 99px;
+  background-color: alpha(currentColor, 0.12);
+}
+.ov-quick .badge {
+  min-width: 32px;
+  min-height: 32px;
+}
+.badge-musubi {
+  background-color: alpha(#c2457a, 0.24);
+  color: #f08ab4;
+}
+.badge-error {
+  background-color: alpha(@error_color, 0.22);
+  color: @error_color;
+}
+.ov-repair {
+  box-shadow: inset 0 0 0 1px alpha(@error_color, 0.5);
+}
+.ov-card-title {
+  font-weight: 700;
+  font-size: 1.05em;
+}
+.ov-card-sub {
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+.ov-rows {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+.ov-line {
+  padding: 6px 10px;
+  border-top: 1px solid alpha(currentColor, 0.07);
+}
+.ov-rows > .ov-line:first-child,
+.ov-rows > box:first-child > .ov-line:first-child {
+  border-top: none;
+}
+.ov-line.clickable:hover {
+  background-color: alpha(currentColor, 0.04);
+}
+.ov-line-title {
+  font-weight: 600;
+}
+.ov-line-sub {
+  font-size: 0.82em;
+  opacity: 0.65;
+}
+.ov-line-value {
+  opacity: 0.75;
+  font-feature-settings: "tnum";
+}
+.ov-chevron {
+  opacity: 0.45;
+}
+.ov-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 99px;
+}
+.ov-dot.good {
+  background-color: @success_color;
+}
+.ov-dot.warning {
+  background-color: @warning_color;
+}
+.ov-dot.error {
+  background-color: @error_color;
+}
+.ov-dot.neutral {
+  background-color: alpha(currentColor, 0.3);
+}
+.ov-kv {
+  font-size: 0.92em;
+}
+.ov-rate-down {
+  color: #8b6cf0;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.ov-rate-up {
+  color: @success_color;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.ov-disk {
+  min-height: 6px;
+}
+.ov-fact {
+  padding: 6px 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+.ov-fact-value {
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.ov-rates {
+  padding: 6px 10px 4px 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+/* ── Personnaliser ── */
+.ov-edit-bar button {
+  min-width: 30px;
+  min-height: 30px;
+}
+.editing .ov-card {
+  box-shadow: inset 0 0 0 2px alpha(@accent_bg_color, 0.55);
+  padding-top: 46px;
+}
+.ov-edit-panel {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background-color: alpha(@accent_bg_color, 0.1);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+}
+.ov-add {
+  padding: 2px 12px;
+}
+
+/* ══════════ Pages riches des modules ══════════ */
+.rich-hero {
+  border-radius: 18px;
+  background-image: linear-gradient(110deg, alpha(@accent_bg_color, 0.35), alpha(@accent_bg_color, 0.08));
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+}
+.rich-title {
+  font-size: 2em;
+  font-weight: 800;
+}
+.rich-kanji {
+  font-size: 1.7em;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.rich-desc {
+  opacity: 0.8;
+}
+.rich-pill {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background-color: alpha(@window_bg_color, 0.7);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.12);
+}
+.rich-pill-title {
+  font-weight: 700;
+}
+.rich-pill-dot {
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 99px;
+}
+.rich-pill-dot.good { background-color: @success_color; }
+.rich-pill-dot.warning { background-color: @warning_color; }
+.rich-pill-dot.error { background-color: @error_color; }
+.rich-tabs {
+  padding: 4px;
+  border-radius: 14px;
+  background-color: alpha(@card_bg_color, 0.8);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+.rich-tab {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: none;
+  font-weight: 500;
+}
+.rich-tab:checked {
+  background-image: linear-gradient(90deg, alpha(@accent_bg_color, 0.85), alpha(@accent_bg_color, 0.45));
+  color: white;
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.9);
+}
+.rich-card {
+  padding: 16px;
+  border-radius: 16px;
+  background-color: @card_bg_color;
+  background-image: linear-gradient(160deg, alpha(@accent_bg_color, 0.10), transparent 60%);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.45), 0 0 18px alpha(@accent_bg_color, 0.12);
+}
+.rich-card-icon {
+  color: @accent_color;
+}
+.rich-card-title {
+  font-size: 1.3em;
+  font-weight: 800;
+}
+.rich-metric {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: @accent_color;
+  margin-left: 50px;
+}
+.rich-rate {
+  font-size: 1.1em;
+}
+.rich-kv {
+  padding-top: 8px;
+  border-top: 1px solid alpha(currentColor, 0.1);
+}
+.rich-kv-value {
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.rich-cmd {
+  padding: 4px 4px 4px 12px;
+  border-radius: 10px;
+  background-color: alpha(currentColor, 0.06);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.1);
+}
+.rich-cmd-text {
+  font-family: monospace;
+}
+.rich-outline {
+  border-radius: 10px;
+  background-color: alpha(@accent_bg_color, 0.12);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.7);
+  padding: 6px 14px;
+}
+.rich-devices {
+  padding: 4px 6px;
+  color: @success_color;
+}
+.rich-tile {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: alpha(@accent_bg_color, 0.08);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+}
+.rich-tile image {
+  color: @accent_color;
+}
+.rich-info {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: alpha(@card_bg_color, 0.7);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.1);
+}
+.rich-adv .ov-line-title {
+  color: @accent_color;
+}
+.side-version {
+  padding: 8px 12px 2px 12px;
+}
+
+/* ══════════ Bandeaux illustrés ══════════ */
+.banner {
+  border-radius: 18px;
+}
+/* Illustration : pas de cadre, elle se fond dans le fond de la page */
+.banner.banner-image {
+  border-radius: 0;
+  box-shadow: none;
+}
+.banner-neutral {
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.3);
+}
+/* Texte lisible sur les zones claires de l'image (halo de la couleur du fond) */
+.banner-image .hero-title,
+.banner-image .hero-subtitle,
+.banner-image .hero-text,
+.banner-image .rich-title,
+.banner-image .rich-kanji,
+.banner-image .rich-desc {
+  text-shadow: 0 0 2px @window_bg_color, 0 0 8px @window_bg_color, 0 1px 14px alpha(@window_bg_color, 0.9);
+}
+.banner-image .rich-desc,
+.banner-image .hero-text {
+  opacity: 1;
+}
+
+.banner-neutral {
+  background-image: linear-gradient(110deg, alpha(@accent_bg_color, 0.32), alpha(@accent_bg_color, 0.06));
+}
+
+.hero-on-banner {
+  padding: 20px 24px;
+}
+.hero-on-banner .chip {
+  background-color: alpha(currentColor, 0.1);
+}
+.rich-hero.banner-neutral {
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+}
+
+.rich-list-head .ov-line-title {
+  font-weight: 700;
+}
+.rich-list-row {
+  padding-left: 22px;
+}
+.rich-progress {
+  color: @accent_color;
+}
+
+/* ══════════ Mode simple ══════════ */
+.simple-section {
+  font-weight: 800;
+  font-size: 1.15em;
+  margin-top: 4px;
+}
+.simple-fact {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.04);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.08);
+}
+.simple-tile {
+  padding: 18px 10px 14px 10px;
+  border-radius: 18px;
+  background-color: @card_bg_color;
+  background-image: linear-gradient(160deg, alpha(@accent_bg_color, 0.10), transparent 60%);
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+}
+.simple-tile:hover {
+  box-shadow: inset 0 0 0 2px alpha(@accent_bg_color, 0.7), 0 0 18px alpha(@accent_bg_color, 0.2);
+}
+.simple-tile-title {
+  font-weight: 700;
+  font-size: 1.08em;
+}
+.welcome-mode {
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.rich-meter {
+  min-height: 6px;
+}
+.rich-meter.warning block.filled {
+  background-color: @warning_color;
+}

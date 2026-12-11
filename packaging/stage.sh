@@ -37,6 +37,9 @@ for m in "$SRC"/data/modules/*.toml; do
     ln -sf "$LIBEXECDIR/modules/$exec" "$DEST$DATADIR/store/$id/bin/$exec"
   fi
 done
+for i in "$SRC"/data/illustrations/banners/*.jpg; do
+  put 644 "$i" "$DATADIR/illustrations/banners/$(basename "$i")"
+done
 for p in "$SRC"/data/profiles/*.toml; do
   put 644 "$p" "$DATADIR/profiles/$(basename "$p")"
 done
@@ -47,6 +50,7 @@ echo "Installé par un paquet : les modules retirés sont masqués, leurs fichie
 put 644 "$SRC/data/dbus/org.musubi.Manager1.conf" /usr/share/dbus-1/system.d/org.musubi.Manager1.conf
 put_subst 644 "$SRC/data/dbus/org.musubi.Manager1.service.in" /usr/share/dbus-1/system-services/org.musubi.Manager1.service
 put_subst 644 "$SRC/data/systemd/musubid.service.in" "$UNITDIR/musubid.service"
+put_subst 644 "$SRC/data/systemd/musubi-precharge.service.in" "$PREFIX/lib/systemd/user/musubi-precharge.service"
 put 644 "$SRC/data/polkit/org.musubi.policy" /usr/share/polkit-1/actions/org.musubi.policy
 
 put_subst 644 "$SRC/data/applications/org.musubi.Musubi.desktop.in" "$PREFIX/share/applications/org.musubi.Musubi.desktop"

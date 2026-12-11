@@ -38,6 +38,13 @@ pub fn schedule(app: &Rc<App>) {
         Ok("dark") => adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark),
         _ => {}
     }
+    // Taille de fenêtre imposée (« 760x700 ») pour vérifier les mises en page étroites
+    if let Some((w, h)) = std::env::var("MUSUBI_CAPTURE_SIZE").ok().and_then(|v| {
+        let (w, h) = v.split_once('x')?;
+        Some((w.parse::<i32>().ok()?, h.parse::<i32>().ok()?))
+    }) {
+        app.window.set_default_size(w, h);
+    }
     let route = std::env::var("MUSUBI_CAPTURE_ROUTE").unwrap_or_default();
     if let Some(n) = route.strip_prefix("bienvenue") {
         // Les dialogues échappent au rendu interne : l'accueil est affiché comme une page
@@ -97,7 +104,7 @@ pub fn save(window: &adw::ApplicationWindow, path: &str) -> Result<(), String> {
             snapshot.restore();
         }
     }
-    let node = snapshot.to_node().ok_or("fenêtre vide")?;
+    let node = snapshot.to_node().ok_or_else(|| format!("fenêtre vide ({w}×{h}, visible : {}, mappée : {})", window.is_visible(), window.is_mapped()))?;
     let renderer = window.renderer().ok_or("aucun moteur de rendu")?;
     let texture: gdk::Texture = renderer.render_texture(&node, Some(&graphene::Rect::new(0.0, 0.0, w as f32, h as f32)));
     texture.save_to_png(path).map_err(|e| e.to_string())
@@ -105,15 +112,21 @@ pub fn save(window: &adw::ApplicationWindow, path: &str) -> Result<(), String> {
 
 /// Page entière (au-delà de la hauteur de la fenêtre) : contenu du défilement.
 fn save_page(app: &App, path: &str) -> Result<(), String> {
-    let mut w: Option<gtk::Widget> = Some(app.content_widget().ok_or("page vide")?);
-    let mut target = None;
-    while let Some(cur) = w {
-        if let Some(sc) = cur.downcast_ref::<gtk::ScrolledWindow>() {
-            target = sc.child().and_then(|v| v.first_child()).or(sc.child());
-            break;
+    fn find_scroller(w: &gtk::Widget) -> Option<gtk::ScrolledWindow> {
+        if let Some(sc) = w.downcast_ref::<gtk::ScrolledWindow>() {
+            return Some(sc.clone());
         }
-        w = cur.first_child();
+        let mut c = w.first_child();
+        while let Some(ch) = c {
+            if let Some(f) = find_scroller(&ch) {
+                return Some(f);
+            }
+            c = ch.next_sibling();
+        }
+        None
     }
+    let page = app.content_widget().ok_or("page vide")?;
+    let target = find_scroller(&page).and_then(|sc| sc.child().and_then(|v| v.first_child()).or(sc.child()));
     let target = target.ok_or("aucune zone défilante")?;
     let (w, h) = (target.width(), target.height());
     let paintable = gtk::WidgetPaintable::new(Some(&target));

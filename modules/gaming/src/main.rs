@@ -1,5 +1,8 @@
 //! Jeux : Steam, Proton, Vulkan et réglages du noyau utiles aux jeux.
 
+mod precharge;
+mod sched;
+
 use musubi_sdk::prelude::*;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -12,10 +15,16 @@ const STEAM_FLATPAK: &str = "com.valvesoftware.Steam";
 const GE_API: &str = "https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest";
 
 fn main() {
+    // Service utilisateur du préchargement (musubi-precharge.service)
+    if std::env::args().nth(1).as_deref() == Some("precharge-watch") {
+        precharge::watch();
+        return;
+    }
     let mut m = Module::new("gaming");
     steam(&mut m);
     proton(&mut m);
     tuning(&mut m);
+    performance(&mut m);
     graphics(&mut m);
     m.run();
 }
@@ -122,6 +131,12 @@ fn proton(m: &mut Module) {
                 return ItemState::unavailable("Lancez Steam une première fois pour créer son dossier.");
             }
             let ge: Vec<String> = installed_tools().into_iter().map(|(n, _)| n).filter(|n| n.starts_with("GE-Proton")).collect();
+            let arch = std::env::consts::ARCH;
+            if let Some(bad) = ge.iter().find(|n| ["x86_64", "aarch64", "arm64"].iter().any(|a| *a != arch && n.contains(a))) {
+                return ItemState::default()
+                    .with_detail(format!("{bad} est prévu pour un autre type de processeur et ne fonctionne pas ici : supprimez-le ci-dessous, puis réinstallez."))
+                    .with_health(Health::Warning);
+            }
             match ge.last() {
                 Some(v) => ItemState::default().with_detail(format!("Installé : {v}")).with_health(Health::Good),
                 None => ItemState::default().with_detail("Non installé"),
@@ -205,11 +220,19 @@ fn ge_assets(json: &str) -> Option<(String, String, String)> {
         return None;
     }
     let assets = v["assets"].as_array()?;
+    // Depuis GE-Proton 11, une archive par architecture (x86_64, aarch64) : prendre celle
+    // de cette machine, ou à défaut l'archive sans architecture des anciennes versions.
+    let arch = std::env::consts::ARCH;
+    let other_arch = |n: &str| ["x86_64", "aarch64", "arm64"].iter().any(|a| *a != arch && n.contains(a));
     let url = |suffix: &str| {
-        assets.iter().find_map(|a| {
-            let name = a["name"].as_str()?;
-            name.ends_with(suffix).then(|| a["browser_download_url"].as_str().map(String::from)).flatten()
-        })
+        let pick = |want_arch: bool| {
+            assets.iter().find_map(|a| {
+                let name = a["name"].as_str()?;
+                let ok = name.ends_with(suffix) && !other_arch(name) && (!want_arch || name.contains(arch));
+                ok.then(|| a["browser_download_url"].as_str().map(String::from)).flatten()
+            })
+        };
+        pick(true).or_else(|| pick(false))
     };
     let tar = url(".tar.gz")?;
     let sum = url(".sha512sum")?;
@@ -399,6 +422,108 @@ fn vulkan_devices(summary: &str) -> Vec<String> {
     out
 }
 
+/* ───────────── Processeur et mémoire ───────────── */
+
+fn performance(m: &mut Module) {
+    let mut s = m.section(
+        "performance",
+        "Processeur et chargements",
+        "L'ordonnanceur décide, des milliers de fois par seconde, quel programme utilise le processeur. LAVD donne la priorité au jeu, au son et à la souris : moins de saccades quand le processeur est très chargé. Le préchargement lit d'avance en mémoire les fichiers d'un jeu à son lancement : chargements plus courts, sans rien copier ni déplacer. Les deux sont sans risque et se désactivent d'un clic.",
+    );
+
+    s.choice(
+        "scheduler",
+        "Ordonnanceur du processeur",
+        "L'ordonnanceur décide, des milliers de fois par seconde, quel programme utilise le processeur. Celui de Linux convient à tout. LAVD donne la priorité à ce qui est interactif (jeu, son, souris) : moins de saccades quand le processeur est très occupé. En cas de problème, Linux reprend tout seul son ordonnanceur normal.",
+        sched::SCHEDULERS,
+    )
+    .keywords(&["ordonnanceur", "scheduler", "lavd", "bpfland", "sched_ext", "scx", "saccades", "latence"])
+    .confirm("L'ordonnanceur choisi sera chargé à chaque démarrage (scx_loader). Un ordonnanceur lancé à la main dans un terminal sera arrêté et remplacé.")
+    .probe(|_| sched::probe_sched())
+    .apply(sched::apply_sched);
+
+    s.choice("scheduler_mode", "Comportement de l'ordonnanceur", "Jeux : la réactivité d'abord. Économie d'énergie : pour un portable sur batterie. Automatique : s'adapte à la charge.", sched::MODES)
+        .advanced()
+        .keywords(&["lavd", "mode", "performance", "économie"])
+        .probe(|_| sched::probe_mode())
+        .apply(sched::apply_mode);
+
+    s.action("vmtouch_install", "Outil de préchargement", "vmtouch, depuis les dépôts officiels : nécessaire pour précharger les jeux", "Installer")
+        .keywords(&["vmtouch", "préchargement"])
+        .probe(|_| {
+            if cmd::exists("vmtouch") {
+                ItemState::value(true).locked("Installé").with_detail("vmtouch est prêt").with_health(Health::Good)
+            } else {
+                ItemState::default().with_detail("Non installé")
+            }
+        })
+        .apply(|cx, _| {
+            pkg::install(cx, &Packages::new(&["vmtouch"]))?;
+            Ok("vmtouch installé : choisissez maintenant les jeux à précharger.".into())
+        });
+
+    s.toggle(
+        "precharge",
+        "Précharger les jeux en mémoire",
+        "Au lancement d'un jeu coché ci-dessous, ses fichiers sont lus d'avance dans la mémoire vive : chargements plus courts et moins de petites saccades dans les grands mondes. Rien n'est copié ni déplacé, le jeu enregistre toujours sur le disque. Le gain est surtout net sur un disque dur ou un SSD SATA.",
+    )
+    .user()
+    .keywords(&["vmtouch", "préchargement", "ramdisk", "mémoire", "chargement"])
+    .probe(|_| {
+        if !cmd::exists("vmtouch") {
+            return ItemState::unavailable("Installez d'abord l'outil de préchargement ci-dessus.");
+        }
+        let on = cmd::ok("systemctl", &["--user", "is-enabled", "-q", "musubi-precharge.service"]);
+        let n = precharge::chosen().len();
+        ItemState::value(on).with_detail(match (on, n) {
+            (true, 0) => "Actif · cochez les jeux à précharger ci-dessous".to_string(),
+            (true, n) => format!("Actif · {n} jeu{} choisi{}", if n > 1 { "x" } else { "" }, if n > 1 { "s" } else { "" }),
+            (false, _) => "Désactivé".to_string(),
+        })
+    })
+    .apply(|_, v| {
+        let on = v.as_bool() == Some(true);
+        cmd::check("systemctl", &["--user", if on { "enable" } else { "disable" }, "--now", "musubi-precharge.service"])?;
+        Ok(if on { "Préchargement actif : cochez les jeux à précharger.".into() } else { "Préchargement désactivé.".into() })
+    });
+
+    s.list("precharge_games", "Jeux à précharger", "Aucun jeu Steam installé")
+        .user()
+        .keywords(&["vmtouch", "jeux", "préchargement"])
+        .probe(|_| {
+            let ram = precharge::total_ram();
+            let chosen = precharge::chosen();
+            let rows: Vec<Row> = precharge::games()
+                .into_iter()
+                .map(|g| {
+                    let on = chosen.contains(&g.appid);
+                    let (_, what) = precharge::plan(&g, ram);
+                    let size = musubi_sdk::core::system::human_bytes(g.size);
+                    Row::new(&g.name)
+                        .subtitle(if on { format!("{size} · préchargera {what}") } else { format!("{size} · préchargerait {what}") })
+                        .health(if on { Health::Good } else { Health::Neutral })
+                        .value(if on { "Préchargé" } else { "" })
+                        .action(RowAction {
+                            item: "precharge_set".into(),
+                            label: if on { "Retirer".into() } else { "Précharger".into() },
+                            value: json!(format!("{}:{}", g.appid, if on { "off" } else { "on" })),
+                            destructive: false,
+                            input: None,
+                        })
+                })
+                .collect();
+            ItemState::default().with_rows(rows)
+        });
+
+    s.action("precharge_set", "Précharger un jeu", "Jeu", "Appliquer").user().hidden().apply(|_, v| {
+        let raw = v.as_str().unwrap_or_default();
+        let (id, state) = raw.split_once(':').ok_or_else(|| anyhow!("Valeur invalide."))?;
+        let Some(g) = precharge::games().into_iter().find(|g| g.appid == id) else { bail!("Jeu introuvable.") };
+        precharge::set_chosen(id, state == "on")?;
+        Ok(if state == "on" { format!("{} sera préchargé à son lancement.", g.name) } else { format!("{} ne sera plus préchargé.", g.name) })
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -412,6 +537,15 @@ mod tests {
         assert_eq!(tag, "GE-Proton10-25");
         assert!(tar.ends_with(".tar.gz") && sum.ends_with(".sha512sum"));
         assert!(ge_assets(&json.replace("https://github.com/", "http://evil/")).is_none());
+        let two = r#"{"tag_name":"GE-Proton11-17","assets":[
+            {"name":"GE-Proton11-17-aarch64.sha512sum","browser_download_url":"https://github.com/x/a.sha512sum"},
+            {"name":"GE-Proton11-17-aarch64.tar.gz","browser_download_url":"https://github.com/x/a.tar.gz"},
+            {"name":"GE-Proton11-17-x86_64.sha512sum","browser_download_url":"https://github.com/x/x.sha512sum"},
+            {"name":"GE-Proton11-17-x86_64.tar.gz","browser_download_url":"https://github.com/x/x.tar.gz"}]}"#;
+        let (_, tar, sum) = ge_assets(two).unwrap();
+        if std::env::consts::ARCH == "x86_64" {
+            assert_eq!((tar.as_str(), sum.as_str()), ("https://github.com/x/x.tar.gz", "https://github.com/x/x.sha512sum"), "archive x86_64, pas aarch64");
+        }
         assert!(ge_assets(&json.replace("GE-Proton10-25\",\"assets", "../x\",\"assets")).is_none());
     }
 

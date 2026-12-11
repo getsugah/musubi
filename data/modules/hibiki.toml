@@ -12,3 +12,9 @@ keywords = ["son", "audio", "pipewire", "micro", "casque"]
 
 [backend]
 exec = "musubi-module-hibiki"
+
+[overview]
+subtitle = "Sortie, micro et volume"
+items = ["output", "volume", "mute"]
+chip = "output"
+chip_label = "Son"

@@ -12,3 +12,9 @@ keywords = ["services", "systemd", "démarrage", "mémoire", "ram", "arrière-pl
 
 [backend]
 exec = "musubi-module-services"
+
+[overview]
+subtitle = "Programmes en arrière-plan"
+items = ["summary"]
+chip = "summary"
+chip_label = "Services"

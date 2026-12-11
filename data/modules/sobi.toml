@@ -1,0 +1,21 @@
+id = "sobi"
+name = "Sōbi"
+kanji = "装備"
+title = "Appareils"
+summary = "Manettes, volants et écrans externes : ce que le bureau ne règle pas"
+description = "Complète les réglages du bureau : pilotes et test des manettes, détection des volants, luminosité, contraste, volume et entrée des écrans externes réglés depuis l'ordinateur. Pour le reste (résolution, souris, Bluetooth), un bouton ouvre les réglages du bureau."
+icon = "input-gaming-symbolic"
+color = "#7a4fb5"
+category = "devices"
+order = 30
+keywords = ["manette", "volant", "joystick", "écran", "luminosité", "ddc", "xbox", "playstation", "périphériques", "appareils"]
+
+[backend]
+exec = "musubi-module-sobi"
+
+[overview]
+subtitle = "Manettes, joysticks et écrans"
+items = ["connected", "screens"]
+quick = ["udev_rules"]
+chip = "connected"
+chip_label = "Appareils"

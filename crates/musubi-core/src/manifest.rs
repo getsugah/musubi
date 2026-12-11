@@ -56,6 +56,32 @@ pub struct ModuleManifest {
     pub backend: Option<Backend>,
     #[serde(default)]
     pub app: Option<AppSpec>,
+    /// Ce que le module montre sur la vue d'ensemble.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overview: Option<Overview>,
+}
+
+/// Résumé d'un module sur la vue d'ensemble : une carte, des raccourcis, une pastille d'état.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Overview {
+    /// Titre de la carte (par défaut : l'intitulé du module).
+    #[serde(default)]
+    pub title: Option<String>,
+    /// Sous-titre court de la carte (par défaut : le résumé du module).
+    #[serde(default)]
+    pub subtitle: Option<String>,
+    /// Éléments affichés dans la carte, dans l'ordre.
+    #[serde(default)]
+    pub items: Vec<String>,
+    /// Interrupteurs proposés dans les raccourcis.
+    #[serde(default)]
+    pub quick: Vec<String>,
+    /// Élément dont la valeur apparaît dans la bande d'état.
+    #[serde(default)]
+    pub chip: Option<String>,
+    /// Libellé court de la pastille (par défaut : l'intitulé du module).
+    #[serde(default)]
+    pub chip_label: Option<String>,
 }
 
 fn default_order() -> i32 {

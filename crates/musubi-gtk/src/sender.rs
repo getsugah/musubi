@@ -44,6 +44,8 @@ pub fn run(paths: Vec<String>) -> glib::ExitCode {
         css.load_from_string(include_str!("style.css"));
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::style_context_add_provider_for_display(&display, &css, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+            // Palette de Musubi : au-dessus d'un thème personnel (gtk.css)
+            crate::palette::install();
         }
     });
     application.connect_activate(move |application| {

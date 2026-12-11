@@ -1,0 +1,11 @@
+[Unit]
+Description=Musubi : préchargement en mémoire des jeux choisis
+Documentation=man:musubictl(1)
+
+[Service]
+ExecStart=@LIBEXECDIR@/modules/musubi-module-gaming precharge-watch
+Restart=on-failure
+Nice=10
+
+[Install]
+WantedBy=default.target

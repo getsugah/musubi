@@ -114,7 +114,7 @@ Natures (`type`) : `toggle`, `choice` (`options`), `number` (`min`, `max`, `step
 
 Santé : `neutral`, `good`, `warning`, `error`. Une ligne avec `action` appelle `apply` (élément réglable) ou `run` (action) de `action.item` avec `action.value`.
 
-`Outcome` (dans `{"type":"result", …}`) : `ok`, `message`, `detail?`, `previous`, `current`, `changes[]`, `rows?`.
+`Outcome` (dans `{"type":"result", …}`) : `ok`, `message`, `detail?`, `previous`, `current`, `changes[]`, `rows?`, `reload?`. `reload: true` signale que le schéma du module a changé (par exemple un écran détecté) : l'interface et le moteur le relisent.
 
 `Change` (`kind`) : `packages_installed`, `packages_removed`, `unit`, `file` (`path`, `backup`), `file_removed`, `firewall`, `other` (`description`).
 

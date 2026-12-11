@@ -994,7 +994,7 @@ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "hashi"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "directories",
  "hashi-core",
@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-core"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "directories",
  "serde",
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-diag"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "hashi-core",
  "serde",
@@ -1040,7 +1040,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-engine"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "axum",
  "blake3",
@@ -1065,7 +1065,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-fs"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "blake3",
  "rustix",
@@ -1076,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-net"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "axum",
  "bytes",
@@ -1102,7 +1102,7 @@ dependencies = [
 
 [[package]]
 name = "hashi-security"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "hashi-core",
  "rcgen",
@@ -1429,7 +1429,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-client"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "async-channel",
  "futures-util",
@@ -1440,7 +1440,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-core"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1450,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-gtk"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -1461,7 +1461,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-gaming"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
@@ -1469,7 +1469,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-hashi"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "hashi-core",
  "musubi-sdk",
@@ -1478,7 +1478,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-hibiki"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
@@ -1486,7 +1486,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-inku"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
@@ -1494,7 +1494,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-kaeru"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde",
@@ -1503,8 +1503,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "musubi-module-kudo"
+version = "0.5.0"
+dependencies = [
+ "musubi-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "musubi-module-kura"
+version = "0.5.0"
+dependencies = [
+ "musubi-sdk",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "musubi-module-mamori"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
@@ -1512,15 +1529,26 @@ dependencies = [
 
 [[package]]
 name = "musubi-module-services"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
 ]
 
 [[package]]
+name = "musubi-module-sobi"
+version = "0.5.0"
+dependencies = [
+ "libc",
+ "musubi-sdk",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "musubi-module-tsunagu"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-sdk",
  "serde_json",
@@ -1528,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "musubi-sdk"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "anyhow",
  "musubi-core",
@@ -1539,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "musubictl"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "musubi-client",
  "musubi-core",
@@ -1549,7 +1577,7 @@ dependencies = [
 
 [[package]]
 name = "musubid"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "async-channel",
  "musubi-core",

@@ -12,3 +12,10 @@ keywords = ["sauvegarde", "backup", "restaurer", "disque externe", "clé usb", "
 
 [backend]
 exec = "musubi-module-kaeru"
+
+[overview]
+subtitle = "Copie automatique de votre dossier personnel"
+items = ["last", "auto", "backup_now"]
+quick = ["auto"]
+chip = "last"
+chip_label = "Sauvegarde"

@@ -1,8 +1,11 @@
 pub mod app_page;
 pub mod history;
 pub mod home;
-pub mod module;
 pub mod modules;
+pub mod overview;
 pub mod profiles;
+pub mod rich;
+pub mod rich_module;
 pub mod search;
+pub mod tsunagu;
 pub mod welcome;

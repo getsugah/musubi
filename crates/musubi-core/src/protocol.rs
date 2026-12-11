@@ -76,6 +76,9 @@ pub struct Outcome {
     /// Lignes renvoyées par une action (résultat de recherche, rapport…).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rows: Option<Vec<Row>>,
+    /// Le schéma du module a changé : l'interface doit le relire.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reload: bool,
 }
 
 impl Outcome {

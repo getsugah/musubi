@@ -1,8 +1,7 @@
 //! Fenêtre principale, navigation et services communs aux pages.
 //!
-//! Disposition « panneau » (à la YaST / Drakconf) : l'accueil est une grille
-//! d'icônes par catégorie ; un module s'ouvre en pleine largeur, avec
-//! « ← Tout voir » pour revenir. Profils, historique et modules sont dans le menu.
+//! Disposition : colonne latérale des modules (repliable) et vue d'ensemble
+//! en cartes. Profils, historique et modules sont dans « Paramètres de Musubi ».
 
 use crate::pages;
 use crate::widgets;
@@ -10,7 +9,7 @@ use adw::prelude::*;
 use musubi_client::Musubi;
 use musubi_core::manifest::{self, ModuleEntry, ModuleKind, ModuleManifest, ModuleStatus};
 use musubi_core::protocol::Outcome;
-use musubi_core::schema::ModuleSchema;
+use musubi_core::schema::{Health, ModuleSchema};
 use musubi_core::system::SystemInfo;
 use serde_json::Value;
 use std::cell::{Cell, RefCell};
@@ -35,18 +34,26 @@ pub struct App {
     pub client: Musubi,
     pub modules: RefCell<Vec<ModuleEntry>>,
     pub schemas: RefCell<HashMap<String, ModuleSchema>>,
+    /// Dernier état mesuré de chaque module (vue d'ensemble affichée sans attendre).
+    pub states: RefCell<HashMap<String, musubi_core::schema::ModuleState>>,
     pub sysinfo: RefCell<Option<SystemInfo>>,
     pub advanced: Cell<bool>,
     standalone: Option<String>,
     title: adw::WindowTitle,
     back: gtk::Button,
-    search_bar: gtk::SearchBar,
     search: gtk::SearchEntry,
     content: adw::Bin,
     current: RefCell<Route>,
     before_search: RefCell<Route>,
     module_css: gtk::CssProvider,
     advanced_action: gtk::gio::SimpleAction,
+    /// Colonne latérale et contenu (centre complet uniquement).
+    pub split: adw::OverlaySplitView,
+    pub side_list: gtk::Box,
+    pub side_buttons: RefCell<HashMap<String, (gtk::Button, gtk::Box)>>,
+    pub side_home: RefCell<Option<gtk::Button>>,
+    /// État de chaque module (point de la colonne), connu après la vue d'ensemble.
+    pub health: RefCell<HashMap<String, Health>>,
 }
 
 /// Journal de diagnostic (variable MUSUBI_DEBUG).
@@ -64,6 +71,11 @@ fn config_path() -> std::path::PathBuf {
 pub fn pref(key: &str) -> Option<String> {
     let text = std::fs::read_to_string(config_path()).ok()?;
     text.lines().find_map(|l| l.trim().strip_prefix(&format!("{key}=")).map(str::to_string))
+}
+
+/// Interface simple (débutant) : par défaut, tant que « Mode avancé » n'a pas été choisi.
+pub fn simple_mode() -> bool {
+    pref("mode").as_deref() != Some("complet")
 }
 
 pub fn set_pref(key: &str, value: &str) {
@@ -110,7 +122,7 @@ impl App {
             .application(application)
             .title("Musubi")
             .icon_name("org.musubi.Musubi")
-            .default_width(if standalone.is_some() { 820 } else { 1040 })
+            .default_width(if standalone.is_some() { 820 } else { 1280 })
             .default_height(780)
             .width_request(360)
             .height_request(480)
@@ -131,18 +143,23 @@ impl App {
             client,
             modules: RefCell::new(Vec::new()),
             schemas: RefCell::new(HashMap::new()),
+            states: RefCell::new(HashMap::new()),
             sysinfo: RefCell::new(None),
             advanced: Cell::new(advanced),
             standalone,
             title: adw::WindowTitle::new("Musubi", ""),
             back,
-            search_bar: gtk::SearchBar::new(),
-            search: gtk::SearchEntry::builder().placeholder_text("Rechercher un réglage (son, imprimante, sauvegarde…)").hexpand(true).build(),
+            search: gtk::SearchEntry::builder().placeholder_text("Rechercher un réglage, un module, un appareil…").hexpand(true).build(),
             content: adw::Bin::new(),
             current: RefCell::new(Route::Home),
             before_search: RefCell::new(Route::Home),
             module_css,
             advanced_action: gtk::gio::SimpleAction::new_stateful("advanced", None, &advanced.to_variant()),
+            split: adw::OverlaySplitView::builder().min_sidebar_width(220.0).max_sidebar_width(260.0).sidebar_width_fraction(0.2).build(),
+            side_list: gtk::Box::new(gtk::Orientation::Vertical, 2),
+            side_buttons: RefCell::new(HashMap::new()),
+            side_home: RefCell::new(None),
+            health: RefCell::new(HashMap::new()),
         });
         app.build_window();
         app
@@ -159,12 +176,16 @@ impl App {
                 app.navigate(Route::Home);
             }
         });
-        header.pack_start(&self.back);
+        let menu = self.menu_model();
         if self.standalone.is_some() {
+            header.pack_start(&self.back);
             header.pack_start(&self.advanced_toggle());
+            header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).tooltip_text("Menu").primary(true).build());
+        } else {
+            let side = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Afficher le panneau des modules").build();
+            self.split.bind_property("show-sidebar", &side, "active").bidirectional().sync_create().build();
+            header.pack_start(&side);
         }
-
-        header.pack_end(&self.menu_button());
         let refresh = gtk::Button::from_icon_name("view-refresh-symbolic");
         refresh.set_tooltip_text(Some("Actualiser"));
         let me = Rc::downgrade(self);
@@ -176,14 +197,10 @@ impl App {
         header.pack_end(&refresh);
 
         if self.standalone.is_none() {
-            let search_toggle = gtk::ToggleButton::builder().icon_name("system-search-symbolic").tooltip_text("Rechercher (Ctrl+F)").build();
-            search_toggle.bind_property("active", &self.search_bar, "search-mode-enabled").bidirectional().build();
-            header.pack_end(&search_toggle);
-            let clamp = adw::Clamp::builder().maximum_size(560).child(&self.search).build();
-            self.search_bar.set_child(Some(&clamp));
-            self.search_bar.connect_entry(&self.search);
-            // Taper au clavier ouvre la recherche
-            self.search_bar.set_key_capture_widget(Some(&self.window));
+            let clamp = adw::Clamp::builder().maximum_size(560).tightening_threshold(400).child(&self.search).hexpand(true).build();
+            header.set_title_widget(Some(&clamp));
+            // Taper au clavier remplit la recherche
+            self.search.set_key_capture_widget(Some(&self.window));
             let me = Rc::downgrade(self);
             self.search.connect_search_changed(move |e| {
                 let Some(app) = me.upgrade() else { return };
@@ -201,19 +218,18 @@ impl App {
                 }
             });
             tv.add_top_bar(&header);
-            tv.add_top_bar(&self.search_bar);
 
             // Échap : retour à tous les réglages ; Ctrl+F : recherche
             let keys = gtk::EventControllerKey::new();
             let me = Rc::downgrade(self);
             keys.connect_key_pressed(move |_, key, _, state| {
                 let Some(app) = me.upgrade() else { return gtk::glib::Propagation::Proceed };
-                if key == gtk::gdk::Key::Escape && !app.search_bar.is_search_mode() && *app.current.borrow() != Route::Home {
+                if key == gtk::gdk::Key::Escape && app.search.text().is_empty() && *app.current.borrow() != Route::Home {
                     app.navigate(Route::Home);
                     return gtk::glib::Propagation::Stop;
                 }
                 if key == gtk::gdk::Key::f && state.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
-                    app.search_bar.set_search_mode(true);
+                    app.search.grab_focus();
                     return gtk::glib::Propagation::Stop;
                 }
                 gtk::glib::Propagation::Proceed
@@ -224,7 +240,19 @@ impl App {
         }
 
         tv.set_content(Some(&self.content));
-        self.toasts.set_child(Some(&tv));
+        if self.standalone.is_some() {
+            self.toasts.set_child(Some(&tv));
+        } else {
+            self.split.set_sidebar(Some(&crate::sidebar::build(self, &menu)));
+            self.split.set_content(Some(&tv));
+            self.toasts.set_child(Some(&self.split));
+            // Fenêtre étroite : la colonne passe en surimpression
+            if let Ok(cond) = adw::BreakpointCondition::parse("max-width: 760sp") {
+                let bp = adw::Breakpoint::new(cond);
+                bp.add_setter(&self.split, "collapsed", Some(&true.to_value()));
+                self.window.add_breakpoint(bp);
+            }
+        }
         self.window.set_content(Some(&self.toasts));
     }
 
@@ -250,7 +278,7 @@ impl App {
         self.application.add_action(&a);
     }
 
-    fn menu_button(self: &Rc<Self>) -> gtk::MenuButton {
+    fn menu_model(self: &Rc<Self>) -> gtk::gio::Menu {
         let menu = gtk::gio::Menu::new();
         if self.standalone.is_none() {
             let places = gtk::gio::Menu::new();
@@ -260,6 +288,8 @@ impl App {
             menu.append_section(None, &places);
             let mode = gtk::gio::Menu::new();
             mode.append(Some("Mode avancé"), Some("app.advanced"));
+            mode.append(Some("Illustrations"), Some("app.decor"));
+            mode.append(Some("Interface simple"), Some("app.simple"));
             menu.append_section(None, &mode);
         }
         let help = gtk::gio::Menu::new();
@@ -282,7 +312,28 @@ impl App {
             }
         });
         self.application.add_action(&self.advanced_action);
-        gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).tooltip_text("Menu").primary(true).build()
+        let decor = gtk::gio::SimpleAction::new_stateful("decor", None, &crate::illustrations::enabled().to_variant());
+        let me = Rc::downgrade(self);
+        decor.connect_activate(move |a, _| {
+            let v = !a.state().and_then(|s| s.get::<bool>()).unwrap_or(true);
+            a.set_state(&v.to_variant());
+            set_pref("decor", if v { "on" } else { "off" });
+            if let Some(app) = me.upgrade() {
+                app.refresh();
+            }
+        });
+        self.application.add_action(&decor);
+        let simple = gtk::gio::SimpleAction::new_stateful("simple", None, &simple_mode().to_variant());
+        let me = Rc::downgrade(self);
+        simple.connect_activate(move |a, _| {
+            let v = !a.state().and_then(|s| s.get::<bool>()).unwrap_or(true);
+            a.set_state(&v.to_variant());
+            if let Some(app) = me.upgrade() {
+                app.set_simple(v);
+            }
+        });
+        self.application.add_action(&simple);
+        menu
     }
 
     fn show_about(&self) {
@@ -345,6 +396,33 @@ impl App {
         let manifests: Vec<ModuleManifest> = list.iter().map(|e| e.manifest.clone()).collect();
         self.module_css.load_from_string(&widgets::module_css(&manifests));
         *self.modules.borrow_mut() = list;
+        if self.standalone.is_none() {
+            crate::sidebar::fill(self);
+        }
+    }
+
+    /// Bascule entre l'interface simple et l'interface complète.
+    pub fn set_simple(self: &Rc<Self>, v: bool) {
+        set_pref("mode", if v { "simple" } else { "complet" });
+        // Simple : réglages techniques masqués ; avancé : tout est visible
+        if self.advanced.get() == v {
+            self.advanced.set(!v);
+            save_advanced(!v);
+            self.advanced_action.set_state(&(!v).to_variant());
+        }
+        if let Some(a) = self.application.lookup_action("simple").and_downcast::<gtk::gio::SimpleAction>() {
+            a.set_state(&v.to_variant());
+        }
+        if self.standalone.is_none() {
+            crate::sidebar::fill(self);
+        }
+        self.refresh();
+    }
+
+    /// État d'un module (point de la colonne latérale).
+    pub fn set_health(&self, id: &str, h: Health) {
+        self.health.borrow_mut().insert(id.to_string(), h);
+        crate::sidebar::show_health(self, id, h);
     }
 
     /// Modules installés et affichés.
@@ -389,13 +467,14 @@ impl App {
         debug(&format!("navigation vers {route:?}"));
         *self.current.borrow_mut() = route.clone();
         let (title, subtitle, widget) = match &route {
-            Route::Home => ("Musubi".to_string(), String::new(), pages::home::build(self)),
+            Route::Home => ("Vue d'ensemble".to_string(), String::new(), pages::overview::build(self)),
             Route::Machine => ("Cet ordinateur".into(), String::new(), pages::home::machine_page(self)),
             Route::Module(id) => match self.entry(id) {
                 Some(e) if matches!(e.manifest.kind(), ModuleKind::App(_)) => {
                     (e.manifest.title.clone(), e.manifest.name.clone(), pages::app_page::build(self, &e))
                 }
-                Some(e) => (e.manifest.title.clone(), e.manifest.name.clone(), pages::module::build(self, &e.manifest)),
+                Some(e) if e.manifest.id == "tsunagu" => (e.manifest.title.clone(), e.manifest.name.clone(), pages::tsunagu::build(self, &e.manifest)),
+                Some(e) => (e.manifest.title.clone(), e.manifest.name.clone(), pages::rich_module::build(self, &e.manifest)),
                 None => ("Module".into(), String::new(), widgets::error_page("Module introuvable", id)),
             },
             Route::Profiles => ("Profils d'utilisation".into(), String::new(), pages::profiles::build(self)),
@@ -407,10 +486,13 @@ impl App {
         self.title.set_subtitle(&subtitle);
         self.content.set_child(Some(&widget));
         if self.standalone.is_none() {
-            self.back.set_visible(route != Route::Home && !matches!(route, Route::Search(_)));
+            crate::sidebar::select(self, &route);
+            // Fenêtre étroite : la colonne se referme après un choix
+            if self.split.is_collapsed() {
+                self.split.set_show_sidebar(false);
+            }
             // Quitter la recherche quand on ouvre un résultat
-            if !matches!(route, Route::Search(_)) && self.search_bar.is_search_mode() {
-                self.search_bar.set_search_mode(false);
+            if !matches!(route, Route::Search(_)) && !self.search.text().is_empty() {
                 self.search.set_text("");
             }
         } else {
@@ -456,6 +538,20 @@ impl App {
         self.toasts.add_toast(t);
     }
 
+    /// Résultat d'une opération longue, dans une fenêtre qui reste ouverte.
+    pub fn report_dialog(&self, o: &Outcome) {
+        let heading = if o.ok { "Terminé" } else { "Échec" };
+        let body = match (&o.detail, o.ok) {
+            (Some(d), false) if !d.is_empty() => format!("{}\n\n{d}", o.message),
+            _ => o.message.clone(),
+        };
+        let d = adw::AlertDialog::new(Some(heading), Some(&body));
+        d.add_response("ok", "Fermer");
+        d.set_default_response(Some("ok"));
+        d.set_close_response("ok");
+        d.present(Some(&self.window));
+    }
+
     /// Affiche le résultat d'une opération : message bref, détails à la demande.
     pub fn report(self: &Rc<Self>, o: &Outcome) {
         let t = adw::Toast::builder().title(o.message.as_str()).timeout(if o.ok { 4 } else { 8 }).build();
@@ -475,6 +571,30 @@ impl App {
             n.set_body(Some(&o.message));
             self.application.send_notification(Some("musubi-job"), &n);
         }
+    }
+
+    /// Lignes renvoyées par une action (résultat d'un test…).
+    pub fn show_rows(&self, heading: &str, o: &Outcome) {
+        let d = adw::AlertDialog::new(Some(heading), Some(&o.message));
+        let list = gtk::ListBox::new();
+        list.add_css_class("boxed-list");
+        list.set_selection_mode(gtk::SelectionMode::None);
+        for r in o.rows.iter().flatten() {
+            let row = adw::ActionRow::builder().title(r.title.as_str()).use_markup(false).build();
+            if let Some(s) = &r.subtitle {
+                row.set_subtitle(s);
+            }
+            if let Some(v) = &r.value {
+                let l = gtk::Label::new(Some(v));
+                l.add_css_class("dim-label");
+                row.add_suffix(&l);
+            }
+            list.append(&row);
+        }
+        let sc = gtk::ScrolledWindow::builder().child(&list).min_content_height(160).max_content_height(420).propagate_natural_height(true).build();
+        d.set_extra_child(Some(&sc));
+        d.add_response("close", "Fermer");
+        d.present(Some(&self.window));
     }
 
     pub fn show_details(&self, o: &Outcome) {
@@ -566,11 +686,18 @@ impl App {
         label: &str,
         on_progress: impl FnMut(&str, Option<f64>),
     ) -> Outcome {
+        let started = std::time::Instant::now();
         let o = match self.client.execute(m, schema, item, value, action, label, on_progress).await {
             Ok(o) => o,
             Err(e) => Outcome::failure(e.0, None),
         };
-        self.report(&o);
+        if started.elapsed() > std::time::Duration::from_secs(10) {
+            // Opération longue (test de disque, installation…) : l'utilisateur a pu
+            // s'éloigner, le résultat reste affiché jusqu'à ce qu'il le ferme.
+            self.report_dialog(&o);
+        } else {
+            self.report(&o);
+        }
         o
     }
 }

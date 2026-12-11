@@ -241,6 +241,9 @@ pub struct Row {
     /// Actions supplémentaires (affichées avant l'action principale).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub more: Vec<RowAction>,
+    /// Jauge de 0 à 1 affichée sous la ligne (usure d'un disque…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meter: Option<f64>,
 }
 
 impl Row {
@@ -249,6 +252,10 @@ impl Row {
     }
     pub fn subtitle(mut self, s: impl Into<String>) -> Self {
         self.subtitle = Some(s.into());
+        self
+    }
+    pub fn meter(mut self, f: f64) -> Self {
+        self.meter = Some(f.clamp(0.0, 1.0));
         self
     }
     pub fn value(mut self, s: impl Into<String>) -> Self {

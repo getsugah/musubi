@@ -4,8 +4,12 @@
 //! module seul dans sa propre fenêtre (utilisation autonome).
 
 mod app;
+mod live;
+mod sidebar;
 mod capture;
+mod illustrations;
 mod pages;
+mod palette;
 mod sender;
 mod widgets;
 
@@ -47,6 +51,8 @@ fn main() -> glib::ExitCode {
         css.load_from_string(include_str!("style.css"));
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::style_context_add_provider_for_display(&display, &css, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+            // Palette de Musubi : au-dessus d'un thème personnel (gtk.css)
+            crate::palette::install();
             // Icône de Musubi lancée depuis le dépôt (développement uniquement)
             if cfg!(debug_assertions) {
                 gtk::IconTheme::for_display(&display).add_search_path(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/icons"));

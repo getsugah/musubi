@@ -12,3 +12,8 @@ keywords = ["transfert", "fichiers", "pair à pair", "envoyer", "hashi", "associ
 
 [backend]
 exec = "musubi-module-hashi"
+
+[overview]
+subtitle = "Envoyer des fichiers à vos ordinateurs"
+items = ["active", "trusted", "requests"]
+quick = ["active"]

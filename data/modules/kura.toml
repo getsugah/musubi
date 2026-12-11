@@ -1,0 +1,20 @@
+id = "kura"
+name = "Kura"
+kanji = "蔵"
+title = "Disques"
+summary = "Santé des disques, montage automatique des disques de données, entretien des SSD"
+description = "Vérifie la santé de chaque disque et prévient avant une panne, monte les disques de données dès le démarrage (bibliothèques Steam comprises) et garde les SSD en forme."
+icon = "drive-harddisk-symbolic"
+color = "#8a7350"
+category = "system"
+order = 15
+keywords = ["disque", "ssd", "nvme", "smart", "santé", "montage", "fstab", "steam", "trim", "partition"]
+
+[backend]
+exec = "musubi-module-kura"
+
+[overview]
+subtitle = "Santé et montage des disques"
+items = ["health", "disks"]
+chip = "health"
+chip_label = "Disques"

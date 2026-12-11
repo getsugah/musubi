@@ -5,6 +5,8 @@ use musubi_sdk::prelude::*;
 use std::path::Path;
 use std::time::Duration;
 
+mod memory;
+
 const APT_AUTO: &str = "/etc/apt/apt.conf.d/20auto-upgrades";
 const DNF_AUTO: &str = "/etc/dnf/automatic.conf";
 const JOURNAL_DROPIN: &str = "/etc/systemd/journald.conf.d/50-musubi.conf";
@@ -16,6 +18,7 @@ fn main() {
     updates(&mut m);
     upkeep(&mut m);
     cleanup(&mut m);
+    memory::section(&mut m);
     m.run();
 }
 

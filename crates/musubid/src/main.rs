@@ -60,6 +60,11 @@ impl Shared {
         Ok((m, exec))
     }
 
+    /// Le schéma du module a changé (appareils détectés) : il sera relu.
+    fn forget_schema(&self, module: &str) {
+        self.schemas.lock().unwrap().remove(module);
+    }
+
     fn schema(&self, module: &str) -> Result<ModuleSchema, String> {
         let (_, exec) = self.native(module)?;
         let mtime = exec.metadata().and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH);
@@ -233,10 +238,17 @@ fn apply(
         Ok(x) => x,
         Err(e) => return Outcome::failure(e, None),
     };
-    let schema = match shared.schema(module) {
+    let mut schema = match shared.schema(module) {
         Ok(s) => s,
         Err(e) => return Outcome::failure(e, None),
     };
+    if schema.item(item).is_none() {
+        shared.forget_schema(module);
+        schema = match shared.schema(module) {
+            Ok(s) => s,
+            Err(e) => return Outcome::failure(e, None),
+        };
+    }
     let Some(def) = schema.item(item).cloned() else {
         return Outcome::failure(format!("Élément inconnu : {item}"), None);
     };
@@ -254,6 +266,9 @@ fn apply(
     };
     let args: Vec<&str> = if input.is_some() { vec![verb, item, "-"] } else { vec![verb, item] };
     let outcome = backend::execute(&exec, &args, input.as_deref(), &env, |e| emit(e));
+    if outcome.reload {
+        shared.forget_schema(module);
+    }
     // Dossier de sauvegarde vide : inutile
     let _ = std::fs::remove_dir(&backup_dir);
 

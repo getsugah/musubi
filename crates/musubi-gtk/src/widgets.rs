@@ -27,10 +27,28 @@ pub fn module_css(modules: &[ModuleManifest]) -> String {
             ".mod-{id}.tile {{ background-image: linear-gradient(135deg, {c}, {d}); }}\n\
              .mod-{id}.hero {{ background-image: linear-gradient(120deg, {c} 0%, {d} 100%); }}\n\
              .mod-{id}.musubi-card.accent {{ border-top-color: {c}; }}\n\
-             .mod-{id}.accent-text {{ color: {c}; }}\n"
+             .mod-{id}.accent-text {{ color: {c}; }}\n\
+             .mod-{id}.badge {{ background-color: alpha({c}, 0.22); color: mix({c}, white, 0.45); }}\n\
+             .mod-{id}.side-item.selected {{ background-image: linear-gradient(90deg, alpha({c}, 0.55), alpha({c}, 0.18)); box-shadow: inset 0 0 0 1px alpha({c}, 0.5); }}\n\
+             .mod-{id}.ov-quick.on {{ background-color: alpha({c}, 0.16); box-shadow: inset 0 0 0 1px alpha({c}, 0.45); }}\n"
         ));
     }
     css
+}
+
+/// Pastille ronde teintée de la couleur du module, icône colorée (cartes, raccourcis).
+pub fn badge(icon: &str, color_class: &str) -> gtk::Widget {
+    let img = gtk::Image::from_icon_name(icon);
+    img.set_pixel_size(18);
+    let b = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    img.set_vexpand(true);
+    img.set_valign(gtk::Align::Center);
+    b.append(&img);
+    b.set_valign(gtk::Align::Center);
+    b.set_halign(gtk::Align::Center);
+    b.add_css_class("badge");
+    b.add_css_class(color_class);
+    b.upcast()
 }
 
 /// Libellé court, sur une ligne (titres, noms).
@@ -111,7 +129,11 @@ pub fn hero(icon: gtk::Widget, title: &str, subtitle: &str, text: &str, kanji: O
         col.append(&para(subtitle, &["hero-subtitle"]));
     }
     if !text.is_empty() {
-        col.append(&para(text, &["hero-text"]));
+        let t = para(text, &["hero-text"]);
+        // Reste dans la partie lisible du bandeau (à gauche)
+        t.set_max_width_chars(50);
+        t.set_halign(gtk::Align::Start);
+        col.append(&t);
     }
     let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     chips.set_margin_top(6);
@@ -129,7 +151,14 @@ pub fn hero(icon: gtk::Widget, title: &str, subtitle: &str, text: &str, kanji: O
 pub fn module_hero(m: &ModuleManifest) -> Hero {
     let class = format!("mod-{}", m.id);
     let text = m.description.as_deref().unwrap_or(&m.summary);
-    hero(module_tile(m, "big"), &m.name, &m.title, text, m.kanji.as_deref(), &class)
+    let inner = hero(module_tile(m, "big"), &m.name, &m.title, text, m.kanji.as_deref(), &class);
+    // Illustration du module en fond (ou en-tête neutre), contenu par-dessus
+    inner.root.remove_css_class("hero");
+    inner.root.remove_css_class(&class);
+    inner.root.add_css_class("hero-on-banner");
+    let outer = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    outer.append(&crate::illustrations::header(&m.id, &inner.root, 150));
+    Hero { root: outer, chips: inner.chips }
 }
 
 /// Icône d'état devant une ligne.

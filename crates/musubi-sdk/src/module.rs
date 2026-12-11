@@ -32,6 +32,7 @@ pub struct Ctx {
     backup_dir: PathBuf,
     changes: Vec<Change>,
     rows: Option<Vec<Row>>,
+    reload: bool,
     json: bool,
     out: Mutex<()>,
 }
@@ -54,6 +55,7 @@ impl Ctx {
             backup_dir,
             changes: Vec::new(),
             rows: None,
+            reload: false,
             json,
             out: Mutex::new(()),
         }
@@ -102,6 +104,11 @@ impl Ctx {
     /// Lignes renvoyées par une action.
     pub fn set_rows(&mut self, rows: Vec<Row>) {
         self.rows = Some(rows);
+    }
+
+    /// Le schéma du module a changé (appareils détectés) : l'interface le relira.
+    pub fn request_reload(&mut self) {
+        self.reload = true;
     }
 
     /// Dossier où sont conservées les versions précédentes des fichiers modifiés.
@@ -422,6 +429,7 @@ impl Module {
         };
         outcome.changes = std::mem::take(&mut cx.changes);
         outcome.rows = cx.rows.take();
+        outcome.reload = std::mem::take(&mut cx.reload);
         if let Some(b) = before {
             outcome.previous = b.value;
         }

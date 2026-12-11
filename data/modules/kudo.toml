@@ -1,0 +1,20 @@
+id = "kudo"
+name = "Kudō"
+kanji = "駆動"
+title = "Pilotes"
+summary = "Le pilote de chaque composant, les micrologiciels manquants et les pilotes à installer si besoin"
+description = "Montre le pilote utilisé par chaque composant (carte graphique, réseau, Wi-Fi, son, Bluetooth, webcam), repère les micrologiciels manquants et propose le bon pilote, en priorité depuis les dépôts officiels."
+icon = "application-x-firmware-symbolic"
+color = "#4f7a9a"
+category = "system"
+order = 16
+keywords = ["pilote", "driver", "micrologiciel", "firmware", "nvidia", "microcode", "wi-fi", "bluetooth", "carte graphique"]
+
+[backend]
+exec = "musubi-module-kudo"
+
+[overview]
+subtitle = "Pilotes et micrologiciels"
+items = ["summary", "proposals"]
+chip = "summary"
+chip_label = "Pilotes"

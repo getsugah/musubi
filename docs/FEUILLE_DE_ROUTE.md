@@ -29,6 +29,14 @@
 - Menu contextuel « Envoyer avec Hashi » (Nautilus, Dolphin, Nemo) : fenêtre `musubi --envoyer`.
 - Nouvelle requête du moteur : demandes d'association en attente (retrouver un code après avoir fermé la page).
 
+## 0.5 — Sōbi, les appareils (fait)
+
+- Principe : compléter le bureau sans jamais le dupliquer ; pour ce qu'il gère déjà, un bouton ouvre ses réglages.
+- Manettes, volants et joysticks : détection, batterie, pilote et conseil, test des boutons et des axes, vibrations.
+- Pilotes xpadneo et xone (DKMS, version et commit vérifiés ; refus si Secure Boot est actif), micrologiciel de l'adaptateur Xbox (empreintes vérifiées), règles d'accès `steam-devices`.
+- Écrans externes en DDC/CI : une rubrique par écran compatible (luminosité, contraste, volume, entrée).
+- Protocole : `reload` dans le résultat d'une action pour faire relire le schéma (appareils détectés).
+
 ## Prochaines étapes
 
 ### Modules
@@ -40,6 +48,8 @@
 - **Inku** : ajout des imprimantes USB anciennes avec choix du pilote (PPD), file d'attente et annulation des impressions.
 - **Hibiki** : profils de carte son, Bluetooth audio (codecs), égaliseur PipeWire (filter-chain).
 - **Gaming** : RPM Fusion / dépôt contrib et i386 pour Steam natif (avec confirmation), MangoHud, gestion des versions de Proton par jeu.
+- **Sōbi**, étape 2 : souris de jeu (libratbag : DPI, boutons, fréquence), USB (identification, mise en veille qui fait décrocher, droits d'accès), Bluetooth (batterie de tous les appareils, corrections Xbox).
+- **Sōbi**, étape 3 : volants avancés (angle, force du retour, pilotes new-lg4ff, hid-tmff2, hid-fanatecff), HOTAS (calibration), RGB (OpenRGB), tablettes non Wacom (OpenTabletDriver) ; signature des pilotes DKMS pour Secure Boot.
 - **Mamori** : SMART des disques, températures, rapport anonymisé enrichi, tâches planifiées.
 - Modules transverses : paquets (logithèque légère), services, stockage (disques, montages), sécurité (pare-feu, mises à jour de sécurité), alimentation (profils, batterie).
 

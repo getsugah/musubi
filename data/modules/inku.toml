@@ -12,3 +12,9 @@ keywords = ["imprimante", "scanner", "cups", "pilote"]
 
 [backend]
 exec = "musubi-module-inku"
+
+[overview]
+subtitle = "Imprimantes et scanners"
+items = ["printers", "browsed"]
+chip = "printers"
+chip_label = "Imprimantes"

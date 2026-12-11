@@ -4,9 +4,14 @@ Centre de contrôle Linux. **Je coche, ça fonctionne. Je décoche, ça se désa
 
 Musubi rend accessibles les fonctions de Linux (partage réseau, accès à distance, impression, son, jeux, entretien) sans connaissances techniques, tout en laissant la main aux utilisateurs expérimentés : mode avancé, ligne de commande, API D-Bus documentée.
 
-> État : 0.4.1. Paquets `.deb` (Debian 13, Ubuntu 24.04+) et `.rpm` (Fedora 44). Testé sur Debian 13 (paquet installé avec apt) et Fedora 44 (bureau GNOME).
+> État : 0.5.0. Paquets `.deb` (Debian 13, Ubuntu 24.04+) et `.rpm` (Fedora 44). Testé sur Debian 13 (paquet installé avec apt) et Fedora 44 (bureau GNOME).
 
-_Captures d'écran à venir._
+![Vue d'ensemble : résumé de la machine, points à regarder et raccourcis](docs/captures/accueil.png)
+
+| | |
+| --- | --- |
+| ![Sōbi : manettes, pilotes et écrans externes](docs/captures/appareils.png) | ![Jeux : Steam, Proton, ordonnanceur et préchargement](docs/captures/jeux.png) |
+| ![Kudō : pilote de chaque composant](docs/captures/pilotes.png) | |
 
 ## Ce que Musubi fait vraiment
 
@@ -27,24 +32,27 @@ Les fichiers de configuration modifiés sont sauvegardés avant écriture (`/var
 | **Tsunagu** 繋ぐ | Réseau et partage | SSH, partage Windows (Samba), partage de dossiers depuis le gestionnaire de fichiers (clic droit, sans fermer la session), mot de passe de partage, ouverture et mémorisation des dossiers des autres ordinateurs, NFS, visibilité mDNS et Windows (wsdd), recherche des appareils du réseau, nom de l'ordinateur |
 | **Inku** インク | Impression et numérisation | CUPS, ajout automatique des imprimantes réseau, ajout sans pilote (IPP Everywhere), imprimante par défaut, page de test, détection USB et pilotes selon la marque (HP, Epson, Brother, Canon, Samsung), pilotes génériques, scanners (eSCL/WSD), partage d'imprimantes |
 | **Hibiki** 響 | Son | Sortie, micro, volume, sourdine, relance de PipeWire, fréquence adaptée au contenu, installation de la pile PipeWire |
-| **Gaming** 遊 | Jeux | Steam (Flatpak), GE-Proton (somme de contrôle vérifiée), outils de compatibilité, GameMode, `vm.max_map_count`, split-lock, Vulkan, pilotes graphiques, architecture 32 bits (Debian) |
-| **Mamori** 守り | Santé et entretien | Espace disque, mémoire, services en échec (redémarrage), erreurs du journal, mises à jour (recherche, installation, automatiques), réparation des installations interrompues, entretien des SSD, limite des journaux, nettoyage, rapport système |
+| **Gaming** 遊 | Jeux | Steam (Flatpak), GE-Proton (somme de contrôle vérifiée), outils de compatibilité, GameMode, `vm.max_map_count`, split-lock, Vulkan, pilotes graphiques, architecture 32 bits (Debian) ; ordonnanceur du processeur (LAVD, BPFLAND via `scx_loader`, noyau avec sched_ext) ; préchargement en mémoire des jeux choisis à leur lancement (vmtouch) |
+| **Mamori** 守り | Santé et entretien | Espace disque, mémoire, services en échec (redémarrage), erreurs du journal, mises à jour (recherche, installation, automatiques), réparation des installations interrompues, entretien des SSD, limite des journaux, nettoyage, rapport système ; mémoire : mémoire compressée (zram : taille, méthode), swappiness, `/tmp` en mémoire, dossier ultra-rapide en mémoire, Firefox en mémoire (profile-sync-daemon) |
+| **Kura** 蔵 | Disques | Santé SMART en mots simples (usure, température, erreurs, données écrites, arrêts brutaux), test rapide avec avancement, montage automatique des disques de données au démarrage (sauvegarde de `/etc/fstab`, essai avant d'enregistrer), surveillance permanente (smartd) |
+| **Kudō** 駆動 | Pilotes | Pilote utilisé par chaque composant avec un verdict (complet, générique, à régler), micrologiciels manquants relevés au démarrage, microcode du processeur ; pilotes proposés en priorité depuis les dépôts officiels, NVIDIA et Broadcom depuis les sections non libres de Debian ou RPM Fusion avec accord ; Secure Boot |
 | **Kadō** 稼働 | Services | Services en arrière-plan : état, mémoire utilisée, depuis quand, démarrage automatique ; démarrer, arrêter, redémarrer, lancer ou non au démarrage ; durée du démarrage et services les plus lents ; services vitaux protégés |
+| **Sōbi** 装備 | Appareils | Ce que le bureau ne règle pas : manettes, volants et joysticks détectés (batterie, pilote, conseil), test des boutons et des axes, test des vibrations ; pilotes xpadneo (Xbox en Bluetooth) et xone (adaptateur sans fil Xbox) compilés avec DKMS depuis une version vérifiée ; règles d'accès des manettes ; écrans externes en DDC/CI (luminosité, contraste, volume, entrée). Pour la résolution, le Bluetooth ou la souris : un bouton ouvre les réglages du bureau |
 | **Kaeru** 帰る | Sauvegarde | Sauvegarde quotidienne du dossier personnel sur un disque externe (sauvegardes datées, fichiers inchangés partagés), notification, ouverture d'une sauvegarde dans le gestionnaire de fichiers, restauration sans écraser les fichiers récents |
 | **Hashi** 橋 | Transfert entre ordinateurs | Association des ordinateurs du réseau local (code à 4 chiffres), envoi de fichiers d'un clic droit (sous-menu « Envoyer à ▸ ordinateur » dans Nautilus, Dolphin et Nemo, tenu à jour automatiquement, sans fenêtre : notification au départ et à l'arrivée), dossiers partagés en lecture seule, dossier de réception, transferts, diagnostic du pare-feu. Chiffré (TLS 1.3, identités épinglées), sans compte ni cloud. Commande `hashi` incluse |
 | **GameShift** | Application intégrée | Matériel, monitoring, performances CPU/GPU (application autonome existante) |
 
 **Profils** : Quotidien, Jeux, Développement, Serveur. Chaque profil applique plusieurs réglages ; chacun reste annulable dans l'historique.
 
-**Mode standard / avancé** : les réglages techniques (politique SSH, NFS, qualité audio, split-lock…) n'apparaissent qu'en mode avancé.
+**Mode simple / avancé** : le mode simple affiche un résumé de la machine (à copier pour demander de l'aide) et de grandes tuiles ; les réglages techniques (politique SSH, NFS, qualité audio, split-lock…) n'apparaissent qu'en mode avancé. La page d'accueil se personnalise (ordre et choix des cartes).
 
 ## Installation
 
 **Le plus simple** : ouvrir le paquet avec le gestionnaire de logiciels (double-clic), ou :
 
 ```bash
-sudo apt install ./musubi_0.4.1-1_amd64.deb      # Debian 13, Ubuntu 24.04 et plus récents
-sudo dnf install ./musubi-0.4.1-1.fc44.x86_64.rpm  # Fedora 44
+sudo apt install ./musubi_0.5.0-1_amd64.deb      # Debian 13, Ubuntu 24.04 et plus récents
+sudo dnf install ./musubi-0.5.0-1.fc44.x86_64.rpm  # Fedora 44
 ```
 
 Au premier lancement, un accueil présente Musubi et propose un profil. L'accueil est un panneau d'icônes par catégorie (à la YaST / Drakconf) : un clic ouvre le module en pleine largeur, « ← Tout voir » ou Échap ramène au panneau ; profils, historique, gestion des modules et mode avancé sont dans le menu ☰ ; taper au clavier lance la recherche.
@@ -104,4 +112,4 @@ Captures pour la documentation : `MUSUBI_CAPTURE=page.png MUSUBI_CAPTURE_ROUTE=m
 
 ## Licence
 
-GPL-3.0-or-later. Les crates de Hashi (`crates/hashi*`) restent sous leur licence d'origine, GPL-3.0-only.
+GPL-3.0-or-later. Les crates de Hashi (`crates/hashi*`) restent sous leur licence d'origine, GPL-3.0-only. Les illustrations des en-têtes (`data/illustrations/banners`) sont sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) (voir `data/illustrations/README.md`).

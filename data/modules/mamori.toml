@@ -12,3 +12,11 @@ keywords = ["santé", "mises à jour", "diagnostic", "nettoyage", "espace"]
 
 [backend]
 exec = "musubi-module-mamori"
+
+[overview]
+subtitle = "Santé et mises à jour"
+title = "Système"
+items = ["install_updates", "auto_updates", "failed"]
+quick = ["auto_updates"]
+chip = "install_updates"
+chip_label = "Mises à jour"

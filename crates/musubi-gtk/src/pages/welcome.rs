@@ -82,6 +82,43 @@ fn content(app: &Rc<App>, close: Rc<dyn Fn()>) -> adw::ToolbarView {
     p1.append(&kanji);
     carousel.append(&p1);
 
+    // 1 bis. Simple ou complet
+    let pm = page(
+        widgets::tile("view-grid-symbolic", "tile-musubi", "big"),
+        "Comment voulez-vous voir Musubi ?",
+        "Vous pourrez changer d'avis à tout moment dans Paramètres de Musubi.",
+    );
+    let modes = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    modes.set_margin_top(6);
+    let car = carousel.clone();
+    for (simple, icon, title, text) in [
+        (true, "starred-symbolic", "Mode simple", "De grosses icônes, l'essentiel en un coup d'œil et un résumé de l'ordinateur à donner si vous demandez de l'aide."),
+        (false, "applications-system-symbolic", "Mode avancé", "Le tableau de bord complet : mesures en direct, raccourcis, toutes les cartes et les réglages techniques."),
+    ] {
+        let b = gtk::Button::new();
+        b.add_css_class("welcome-mode");
+        let r = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+        let i = gtk::Image::from_icon_name(icon);
+        i.set_pixel_size(32);
+        r.append(&i);
+        let col = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        col.append(&widgets::label(title, &["card-title"]));
+        col.append(&widgets::para(text, &["card-label"]));
+        r.append(&col);
+        b.set_child(Some(&r));
+        let (app, car) = (app.clone(), car.clone());
+        b.connect_clicked(move |_| {
+            app.set_simple(simple);
+            let i = car.position().round() as u32;
+            if i + 1 < car.n_pages() {
+                car.scroll_to(&car.nth_page(i + 1), true);
+            }
+        });
+        modes.append(&b);
+    }
+    pm.append(&modes);
+    carousel.append(&pm);
+
     // 2. Les modules installés
     let p2 = page(widgets::tile("view-grid-symbolic", "tile-musubi", "big"), "Ce que vous trouverez", "");
     let list = gtk::Box::new(gtk::Orientation::Vertical, 10);

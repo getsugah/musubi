@@ -12,3 +12,9 @@ keywords = ["réseau", "ssh", "samba", "nfs", "partage", "avahi"]
 
 [backend]
 exec = "musubi-module-tsunagu"
+
+[overview]
+subtitle = "Ce que les autres ordinateurs peuvent voir"
+title = "Partage et accès à distance"
+items = ["ssh", "samba", "usershares", "avahi", "wsdd"]
+quick = ["ssh", "samba", "avahi"]
