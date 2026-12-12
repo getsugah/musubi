@@ -371,6 +371,19 @@ impl ModuleState {
     }
 }
 
+/// Adapte une valeur venue de la ligne de commande au type du réglage : « 1 » et « 0 »
+/// y sont lus comme « activé » et « désactivé », ce qui ne convient pas à un nombre.
+pub fn coerce_value(kind: &ItemKind, value: Value) -> Value {
+    match (kind, &value) {
+        (ItemKind::Number { .. }, Value::Bool(b)) => serde_json::json!(if *b { 1 } else { 0 }),
+        (ItemKind::Number { .. }, Value::String(t)) => t.trim().replace(',', ".").parse::<f64>().map(|n| serde_json::json!(n)).unwrap_or(value),
+        (ItemKind::Toggle, Value::Number(n)) if n.as_f64() == Some(1.0) || n.as_f64() == Some(0.0) => Value::Bool(n.as_f64() == Some(1.0)),
+        (ItemKind::Text { .. } | ItemKind::Choice { .. }, Value::Bool(b)) => Value::String(if *b { "1" } else { "0" }.into()),
+        (ItemKind::Text { .. } | ItemKind::Choice { .. }, Value::Number(n)) => Value::String(n.to_string()),
+        _ => value,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

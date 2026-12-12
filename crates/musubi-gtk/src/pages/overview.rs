@@ -1022,7 +1022,8 @@ fn item_widget(app: &Rc<App>, ov: &Rc<Ov>, mc: &Rc<ModCard>, it: &Item, st: &Ite
                     bx.append(&line(Some(r.health), &r.title, r.subtitle.as_deref(), r.value.as_deref(), None, go.clone()));
                 }
                 if rows.len() > 3 {
-                    bx.append(&line(None, &format!("{} autres", rows.len() - 3), None, None, None, go));
+                    let n = rows.len() - 3;
+                    bx.append(&line(None, &format!("{n} autre{}", if n > 1 { "s" } else { "" }), None, None, None, go));
                 }
             }
             return Some(bx.upcast());

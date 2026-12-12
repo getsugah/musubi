@@ -379,6 +379,7 @@ impl Module {
         let Some(def) = self.find(item) else {
             return Outcome::failure(format!("Élément inconnu : {item}"), None);
         };
+        let value = musubi_core::schema::coerce_value(&def.item.kind, value);
         let Some(apply) = &def.apply else {
             return Outcome::failure(format!("« {} » ne peut pas être modifié.", def.item.title), None);
         };
@@ -684,6 +685,15 @@ fn print_outcome(o: &Outcome) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn coerces_cli_values() {
+        let num = ItemKind::Number { min: 1.0, max: 30.0, step: 1.0, unit: None };
+        assert_eq!(musubi_core::schema::coerce_value(&num, Value::Bool(true)), serde_json::json!(1));
+        assert_eq!(musubi_core::schema::coerce_value(&num, Value::String("2,5".into())), serde_json::json!(2.5));
+        assert_eq!(musubi_core::schema::coerce_value(&ItemKind::Toggle, serde_json::json!(0)), Value::Bool(false));
+        assert_eq!(musubi_core::schema::coerce_value(&ItemKind::Text { placeholder: None }, serde_json::json!(42)), Value::String("42".into()));
+    }
+
     use super::*;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};

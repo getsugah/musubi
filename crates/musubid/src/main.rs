@@ -252,6 +252,8 @@ fn apply(
     let Some(def) = schema.item(item).cloned() else {
         return Outcome::failure(format!("Élément inconnu : {item}"), None);
     };
+    // « 1 » saisi en ligne de commande pour un nombre : enregistré comme 1, pas « activé »
+    let value = if action { value } else { musubi_core::schema::coerce_value(&def.kind, value) };
     if def.scope == Scope::User {
         return Outcome::failure("Réglage personnel : il s'applique depuis la session de l'utilisateur, pas par le moteur système.", None);
     }

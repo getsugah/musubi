@@ -96,6 +96,12 @@ pub fn build(app: &Rc<App>, m: &ModuleManifest) -> gtk::Widget {
 fn section_icon(s: &Section) -> &'static str {
     let t = format!("{} {}", s.id, s.title).to_lowercase();
     let map: &[(&[&str], &str)] = &[
+        (&["durée du démarrage"], "preferences-system-time-symbolic"),
+        (&["sécurité du démarrage"], "security-high-symbolic"),
+        (&["menu de démarrage"], "view-list-symbolic"),
+        (&["redémarrer une fois"], "system-reboot-symbolic"),
+        (&["options du noyau"], "document-properties-symbolic"),
+        (&["noyaux installés"], "application-x-firmware-symbolic"),
         (&["memory", "mémoire"], "media-flash-symbolic"),
         (&["processeur", "performance"], "power-profile-performance-symbolic"),
         (&["composant"], "application-x-firmware-symbolic"),
@@ -148,6 +154,12 @@ impl Page {
             .filter(|s| s.level != Level::Hidden)
             .map(|s| {
                 let visible = |i: &&Item| i.level != Level::Hidden && self.st(&i.id).is_some_and(|st| st.available || !st.value.is_null() || st.rows.is_some() || st.reason.is_some());
+                // Mode avancé : chaque réglage avancé reste dans sa rubrique (titre en couleur),
+                // au lieu d'un onglet « Réglages avancés » séparé où on ne le cherche pas
+                if self.app.advanced.get() {
+                    let all: Vec<Item> = s.items.iter().filter(visible).cloned().collect();
+                    return (s.clone(), all, vec![]);
+                }
                 let std: Vec<Item> = if s.level == Level::Standard { s.items.iter().filter(visible).filter(|i| i.level == Level::Standard).cloned().collect() } else { vec![] };
                 let adv: Vec<Item> = s.items.iter().filter(visible).filter(|i| s.level == Level::Advanced || i.level == Level::Advanced).cloned().collect();
                 (s.clone(), std, adv)
@@ -514,7 +526,8 @@ impl Page {
                         bx.append(&self.list_row(r));
                     }
                     if compact && rows.len() > 3 {
-                        bx.append(&line(None, &format!("… et {} autres", rows.len() - 3), None, None, None, None));
+                        let n = rows.len() - 3;
+                        bx.append(&line(None, &format!("… et {n} autre{}", if n > 1 { "s" } else { "" }), None, None, None, None));
                     }
                 }
                 bx.upcast()

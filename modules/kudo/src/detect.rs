@@ -172,7 +172,16 @@ pub fn parse_missing_firmware(log: &str) -> Vec<(String, String)> {
             out.push((driver, path.to_string()));
         }
     }
-    out.retain(|(drv, _)| !log.lines().any(|l| l.starts_with(drv.as_str()) && (l.contains("loaded firmware") || l.contains("Loaded FW") || l.contains("firmware version"))));
+    // Une erreur n'est vraie que si le même pilote n'a pas réussi ensuite (nouvel essai,
+    // autre version du micrologiciel) : les puces Intel échouent souvent au premier essai
+    const OK: [&str; 5] = ["loaded firmware", "loaded fw", "firmware version", "firmware loaded", "device booted"];
+    out.retain(|(drv, _)| {
+        let d = drv.to_lowercase();
+        !log.lines().any(|l| {
+            let l = l.to_lowercase();
+            l.starts_with(&d) && OK.iter().any(|ok| l.contains(ok))
+        })
+    });
     out
 }
 
@@ -262,7 +271,9 @@ mod tests {
         assert_eq!(firmware_package(Family::Debian, &m[0].1), "firmware-realtek");
         assert_eq!(firmware_package(Family::Fedora, &m[0].1), "realtek-firmware");
         assert_eq!(firmware_package(Family::Fedora, "weird/x.bin"), "linux-firmware");
-        let bt = Component { kind: Kind::Bluetooth, vendor_id: "0bda".into(), vendor: "Realtek".into(), name: "Bluetooth Radio".into(), driver: Some("btusb".into()) };
+        let retry = "bluetooth hci0: Direct firmware load for intel/ibt-0041-0041.sfi failed with error -2\nBluetooth hci0: Firmware loaded in 2825722 usecs\n";
+        assert!(parse_missing_firmware(retry).is_empty(), "réussi au second essai : pas une vraie erreur");
+                let bt = Component { kind: Kind::Bluetooth, vendor_id: "0bda".into(), vendor: "Realtek".into(), name: "Bluetooth Radio".into(), driver: Some("btusb".into()) };
         assert_eq!(verdict(&bt, &m).0, Verdict::ToFix);
     }
 }

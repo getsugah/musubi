@@ -1,0 +1,20 @@
+id = "hajime"
+name = "Hajime"
+kanji = "始め"
+title = "Démarrage"
+summary = "Tout le démarrage jusqu'au bureau : durée, ce qui le retarde, erreurs et plantages, menu, options du noyau, noyaux"
+description = "Tout le démarrage, du bouton au bureau : ce qui le retarde, les erreurs et la cause d'un plantage, le menu de démarrage, les options du noyau et les noyaux installés. Chaque changement est vérifié avant d'être appliqué et s'annule d'un clic."
+icon = "system-reboot-symbolic"
+color = "#c0603e"
+category = "system"
+order = 17
+keywords = ["démarrage", "boot", "lent", "plantage", "crash", "erreurs", "grub", "noyau", "kernel", "os-prober", "uefi", "bios", "double démarrage"]
+
+[backend]
+exec = "musubi-module-hajime"
+
+[overview]
+subtitle = "Du bouton au bureau"
+items = ["boot_time", "previous_boot", "timeout"]
+chip = "boot_time"
+chip_label = "Démarrage"

@@ -339,13 +339,6 @@ fn control(cx: &mut Ctx, verb: &str, v: &Value) -> Result<String> {
     Ok(message)
 }
 
-/// « Startup finished in … = 28.097s » → durée lisible.
-fn boot_time() -> Option<String> {
-    let out = cmd::capture("systemd-analyze", &[])?;
-    let total = out.lines().next()?.rsplit("= ").next()?.trim().to_string();
-    Some(total.replace("min", " min").replace('s', " s").replace('.', ",").replace("  ", " "))
-}
-
 fn main() {
     let mut m = Module::new("services");
     let mut s = m.section("overview", "En résumé", "");
@@ -360,10 +353,6 @@ fn main() {
         } else {
             st.with_health(Health::Good)
         }
-    });
-    s.info("boot", "Durée du démarrage").keywords(&["démarrage", "lent", "boot"]).probe(|_| match boot_time() {
-        Some(t) => ItemState::value(t).with_detail("Du bouton d'allumage à l'écran de connexion"),
-        None => ItemState::unavailable("Mesure indisponible."),
     });
 
     let mut s = m.section(
@@ -390,19 +379,6 @@ fn main() {
         let rows: Vec<Row> = services().iter().map(|s| service_row(s, now)).collect();
         let n = rows.len();
         ItemState::default().with_rows(rows).with_detail(format!("{n} services"))
-    });
-    s.list("slowest", "Les plus lents au démarrage", "Mesure indisponible").probe(|_| {
-        let out = cmd::capture("systemd-analyze", &["blame", "--no-pager"]).unwrap_or_default();
-        let rows: Vec<Row> = out
-            .lines()
-            .take(10)
-            .filter_map(|l| {
-                let l = l.trim();
-                let (t, unit) = l.rsplit_once(' ')?;
-                Some(Row::new(unit.trim_end_matches(".service")).value(t.trim().replace('.', ",")))
-            })
-            .collect();
-        ItemState::default().with_rows(rows)
     });
 
     for (id, title) in [("start", "Démarrer"), ("stop", "Arrêter"), ("restart", "Redémarrer"), ("enable", "Activer au démarrage"), ("disable", "Désactiver au démarrage")] {
