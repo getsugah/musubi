@@ -4,7 +4,7 @@ Centre de contrôle Linux. **Je coche, ça fonctionne. Je décoche, ça se désa
 
 Musubi rend accessibles les fonctions de Linux (partage réseau, accès à distance, impression, son, jeux, entretien) sans connaissances techniques, tout en laissant la main aux utilisateurs expérimentés : mode avancé, ligne de commande, API D-Bus documentée.
 
-> État : 0.5.2. Paquets `.deb` (Debian 13, Ubuntu 24.04+) et `.rpm` (Fedora 44). Testé sur Debian 13 (paquet installé avec apt) et Fedora 44 (bureau GNOME).
+> État : 0.5.3. Paquets `.deb` (Debian 13, Ubuntu 24.04+) et `.rpm` (Fedora 44). Testé sur Debian 13 (paquet installé avec apt) et Fedora 44 (bureau GNOME).
 
 ![Vue d'ensemble : résumé de la machine, points à regarder et raccourcis](docs/captures/accueil.png)
 
@@ -52,8 +52,8 @@ Les fichiers de configuration modifiés sont sauvegardés avant écriture (`/var
 **Le plus simple** : ouvrir le paquet avec le gestionnaire de logiciels (double-clic), ou :
 
 ```bash
-sudo apt install ./musubi_0.5.2-1_amd64.deb      # Debian 13, Ubuntu 24.04 et plus récents
-sudo dnf install ./musubi-0.5.2-1.fc44.x86_64.rpm  # Fedora 44
+sudo apt install ./musubi_0.5.3-1_amd64.deb      # Debian 13, Ubuntu 24.04 et plus récents
+sudo dnf install ./musubi-0.5.3-1.fc44.x86_64.rpm  # Fedora 44
 ```
 
 Au premier lancement, un accueil présente Musubi et propose un profil. L'accueil est un panneau d'icônes par catégorie (à la YaST / Drakconf) : un clic ouvre le module en pleine largeur, « ← Tout voir » ou Échap ramène au panneau ; profils, historique, gestion des modules et mode avancé sont dans le menu ☰ ; taper au clavier lance la recherche.

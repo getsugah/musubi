@@ -39,7 +39,7 @@ Section: admin
 Priority: optional
 Architecture: amd64
 Installed-Size: $size
-Depends: libc6 (>= 2.38), libgcc-s1, libgtk-4-1 (>= 4.12), libadwaita-1-0 (>= 1.5), polkitd, dbus
+Depends: libc6 (>= 2.38), libgcc-s1, libgtk-4-1 (>= 4.12), libadwaita-1-0 (>= 1.5), polkitd, dbus, pulseaudio-utils
 Maintainer: Projet Musubi <musubi@localhost>
 Description: centre de contrôle Linux simple
  Musubi rend accessibles les fonctions de Linux sans connaissances

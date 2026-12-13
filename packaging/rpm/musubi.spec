@@ -8,6 +8,7 @@ Requires:       gtk4 >= 4.12
 Requires:       libadwaita >= 1.5
 Requires:       polkit
 Requires:       dbus
+Requires:       pulseaudio-utils
 
 %description
 Musubi rend accessibles les fonctions de Linux sans connaissances techniques :
